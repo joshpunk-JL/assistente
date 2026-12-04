@@ -153,7 +153,7 @@ const TG={'Trabalho':['var(--bg-accent)','var(--text-accent)'],'Casa':['var(--bg
 const TL=['Geral','Casa','Finanças','Compras','Trabalho'];
 const RED='var(--text-danger)',BLU='var(--text-accent)',AMB='var(--text-warning)',GRN='var(--text-success)';
 UI.tone=UI.tone??6;UI.w=UI.w||{};
-const S={t:lg('as_tab','hoje'),hd:0,fm:'e',av:'mes',sel:today(),ref:today(),ne:0,nerr:'',ee:'',ed:'',nh:'',nm:'00',nn:'',nr:'none',nu:'',rd:'',rch:'one',dc:'',tl:'Todas',te:null,no:null,nd:0,q:'',gm:0,g:{k:'',v:'',par:0,n:12,mode:'tot',dia:0},gerr:'',ok:'',cr:'atual',fsub:'plan',dd:null,pk:null,err:'',set:0,fm2:mk(today()),fe:0,fc:1,o:'',md:null,pc:'',pkm:'',pks:'',lf:null};
+const S={t:lg('as_tab','hoje'),hd:0,fm:'e',av:'mes',sel:today(),ref:today(),ne:0,nerr:'',ee:'',ed:'',nh:'',nm:'00',nn:'',nr:'none',nu:'',rd:'',rch:'one',dc:'',tl:'Todas',te:null,no:null,nd:0,q:'',gm:0,g:{k:'',v:'',par:0,n:12,mode:'tot',dia:0},gerr:'',ok:'',cr:'atual',fsub:'plan',dd:null,pk:null,err:'',set:0,fm2:mk(today()),fe:0,fc:1,o:'',md:null,pc:'',pkm:'',pks:'',lf:null,vp:null};
 let LAN=[];
 const isPh=()=>matchMedia('(max-width:760px)').matches;
 const ic=(n,s=16,c)=>`<svg class="ic" width="${s}" height="${s}" style="${c?'color:'+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 20</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 21</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -301,7 +301,7 @@ function fitW(k){
   const cs=live(D.contas),R=calc(),cw=mw('0',13);let w=0;
   if(k==='t')return 62;
   if(k==='c'){cs.forEach(c=>{w=Math.max(w,mw(c.n,13))});return Math.max(170,Math.min(380,Math.ceil(w+22+4+8+18)))}
-  if(k==='v'){cs.forEach(c=>{w=Math.max(w,mw(dueTxt(c),12))});return Math.max(78,Math.ceil(w+2*cw+14))}
+  if(k==='v'){cs.forEach(c=>{w=Math.max(w,mw(dueTxt(c),12))});return Math.max(60,Math.ceil(w+2*cw+22))}
   let wi=0;cs.forEach(c=>{wi=Math.max(wi,mw(nf(c.v[k]||0),13,500))});const r=R[k]||{e:0,so:0,d:0,sd:0};
   wi=Math.max(wi,mw(nf(r.e),14),mw(nf(r.so),12),mw(nf(r.d),13));
   const n1=wi+2*cw+12+8+24+4,n2=mw(nf(r.sd),16,500)+cw+34+8,n3=Math.max(mw('Pago '+nf(r.pg),12),mw('A pagar '+nf(r.d-r.pg),12))+20;
@@ -312,7 +312,7 @@ const colKeys=()=>['t','c','v',...rangeM()];
 function applyW(){const cols=document.querySelectorAll('#tbl col'),ks=colKeys();let t=0;ks.forEach((k,i)=>{const w=W[k]||124;if(cols[i])cols[i].style.width=w+'px';t+=w});
   const tb=$('#tbl');if(!tb)return;tb.style.width=t+'px';tb.style.setProperty('--l1',(W.t||62)+'px');tb.style.setProperty('--l2',((W.t||62)+(W.c||200))+'px')}
 const rsz=k=>`<div class="rs" data-k="${k}" title="Arraste para ajustar. Clique duas vezes para ajustar ao conteúdo."></div>`;
-const dueTxt=c=>{const cd=cardOf(c);return cd?'dia '+cd.due:(c.d||'')};
+const dueTxt=c=>{const d=dueDay(c);return d?pad(d):''};
 const pk=(c,k)=>c.p[k]===2?BLU:c.p[k]?GRN:RED;
 const cyc=(c,k)=>{const p=c.p[k];if(!p)c.p[k]=1;else if(p===1)c.p[k]=2;else delete c.p[k]};
 function upd(){const R=calc();
@@ -327,7 +327,7 @@ function vPlan(){
   h+='<div class="mx" id="mx"><table id="tbl"><colgroup>'+colKeys().map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="stk c0"></th><th class="l stk c1">Conta'+rsz('c')+'</th><th class="l stk c2">Venc.'+rsz('v')+'</th>';
   M.forEach(k=>{h+=`<th class="mo${k===cur?' cur':''}">${mlab(k)}${k===cur?' · atual':''}<span class="mdel" data-a="mdel" data-i="${k}" role="button" aria-label="Excluir mês" title="Excluir este mês">${ic('trash',13)}</span>${rsz(k)}</th>`});
   h+='</tr></thead><tbody><tr class="hl"><td colspan="3" class="l lab stk cs" style="font-size:12px;background:var(--surface-1)">Saldo remanescente</td>';
-  M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r${R[k].ov?' ed':''}" style="font-size:12px!important" data-so="${k}" value="${nf(R[k].so)}" inputmode="decimal" aria-label="Saldo remanescente" title="${R[k].ov?'Valor digitado por você. Apague para voltar ao cálculo automático (saldo total do mês anterior).':'Calculado: saldo total do mês anterior. Digite para ajustar.'}"><span class="ck${R[k].ov?'':' gh'}" title="Valor digitado por você">${ic('pencil',15,'var(--text-warning)')}</span></div></td>`});
+  M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r${R[k].ov?' ed':''}" style="font-size:12px!important" data-so="${k}" value="${nf(R[k].so)}" inputmode="decimal" aria-label="Saldo remanescente" title="${R[k].ov?'Valor digitado por você. Apague para voltar ao cálculo automático (saldo total do mês anterior).':'Calculado: saldo total do mês anterior. Digite para ajustar.'}"><span class="ck${R[k].ov?'':' gh'}" title="Valor digitado por você">${ic('pencil',15,'var(--text-secondary)')}</span></div></td>`});
   h+='</tr><tr class="hl"><td colspan="3" class="l lab stk cs" style="font-weight:500;font-size:14px;background:var(--surface-1)">+ Entrada do mês</td>';
   M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r en" data-e="${k}" value="${R[k].e?nf(R[k].e):''}" placeholder="0,00" inputmode="decimal" aria-label="Entrada do mês"><span class="ck gh">${ic('circle',18)}</span></div></td>`});
   h+='</tr>';
@@ -336,7 +336,7 @@ function vPlan(){
     if(conf)h+=`<td class="l stk c1"><div class="cn" style="gap:6px;padding:0 8px"><span style="font-size:12px;color:var(--text-danger);flex:1">Excluir esta conta?</span><span class="mb" data-a="delok" data-i="${c.id}" role="button">Sim</span><span class="mb" data-a="delno" role="button">Não</span></div></td>`;
     else{h+=`<td class="l stk c1"><div class="cn"><span class="dw" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${iconDot(c,col,17)}</span><input class="in" data-n="${c.id}" value="${esc(c.n)}" aria-label="Nome da conta" style="padding-right:26px"><span class="cfg" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${ic('settings',15)}</span>`;
       h+='</div></td>'}
-    h+=`<td class="l stk c2"><input class="in ds" data-d="${c.id}" value="${esc(dueTxt(c))}" placeholder="sem data" ${cd?'readonly title="Vencimento do cartão: ajuste na aba Cartões"':''} aria-label="Vencimento"></td>`;
+    h+=`<td class="l stk c2"><div class="vcell${dueDay(c)?'':' none'}" data-a="vp" data-i="${c.id}" role="button" aria-label="Dia do vencimento" title="Escolher o dia do vencimento">${dueDay(c)?pad(dueDay(c)):'--'}</div></td>`;
     M.forEach(k=>{const v=c.v[k]||0,pg=!!c.p[k];h+=`<td><div class="cl2"><input class="in r ${pg?'pg':'up'}${isEd(c,k)?' ed':''}" data-c="${c.id}|${k}" value="${v?nf(v):''}" placeholder="0,00" inputmode="decimal" aria-label="Valor"><span class="ck" data-a="pd" data-i="${c.id}|${k}" role="button" aria-label="Alternar: a pagar, pago desta conta, pago de outra conta" title="Clique: a pagar → pago desta conta (verde) → pago de outra conta (azul, não desconta)">${ic(pg?'circle-check':'circle',18,pk(c,k))}</span></div></td>`});
     h+='</tr>'});
   h+='</tbody><tfoot class="ft"><tr><td colspan="3" class="l lab stk cs" style="background:var(--surface-1)">− Despesas do mês</td>';
@@ -355,7 +355,7 @@ function vPhone(){
     h+=`<div class="cd2" style="padding:8px 12px"><div class="cl"><span>Saldo remanescente${r.ov?' <small style="color:var(--text-warning)">(ajustado)</small>':''}</span><input class="in r" style="width:110px" type="text" inputmode="decimal" data-so="${k}" value="${nf(r.so)}"></div><div class="cl" style="border-top:.5px solid var(--border)"><span>+ Entrada do mês</span><input class="in r" style="width:110px" type="text" inputmode="decimal" data-e="${k}" value="${r.e?nf(r.e):''}" placeholder="0,00"></div><div class="cl" style="border-top:.5px solid var(--border)"><span>− Despesas do mês</span><span style="color:var(--text-danger)">${rs(r.d)}</span></div><div class="cl" style="border-top:.5px solid var(--border-strong);font-weight:500"><span>= Saldo total</span><span style="color:${r.sd<0?'var(--text-danger)':GRN};font-size:16px">${rs(r.sd)}</span></div></div><p class="sm" style="font-size:11px;margin:0 0 8px">O saldo total deste mês passa para o mês seguinte.</p><div style="height:6px;background:var(--surface-1);border-radius:3px;margin-bottom:4px"><div style="height:6px;width:${Math.max(0,Math.min(100,Math.round(p/dm*100)))}%;background:var(--text-secondary);border-radius:3px"></div></div><p class="sm" style="font-size:11px;margin:0 0 6px">Pago ${rs(p)} · A pagar ${rs(r.d-p)}${r.pf?` · <span style="color:var(--text-accent)">Por fora ${rs(r.pf)}</span>`:''}</p>`}
   h+=`<div class="sg" style="margin-bottom:6px">${bt('conta-new',null,'Conta','sm3','plus')}${bt('addm',null,'Novo mês','sm3','calendar-plus')}${bt('mdel',k,'Excluir mês','sm3 dg','trash')}<span style="flex:1"></span>${bt('fedit',null,S.fe?'Pronto':'Editar','sm3'+(S.fe?' sa':''),'pencil')}</div><div>`;
   cs.forEach(c=>{const v=c.v[k]||0,pg=!!c.p[k],dd=dueDay(c),col=rowCol(c);
-    h+=`<div class="rw2" style="gap:8px;padding:8px 0;cursor:default"><span data-a="pd" data-i="${c.id}|${k}" style="display:flex">${ic(pg?'circle-check':'circle',22,pk(c,k))}</span><div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${pg?'color:var(--text-secondary)':''}"><span data-a="pk" data-i="${c.id}" role="button" style="display:inline-flex;vertical-align:middle;margin-right:6px">${iconDot(c,col,18)}</span>${esc(c.n)}</div><span style="flex:0 0 auto;font-size:10px;white-space:nowrap;color:${dd?'var(--text-secondary)':'var(--text-warning)'}">${dd?'dia '+dd:'sem data'}</span>`;
+    h+=`<div class="rw2" style="gap:8px;padding:8px 0;cursor:default"><span data-a="pd" data-i="${c.id}|${k}" style="display:flex">${ic(pg?'circle-check':'circle',22,pk(c,k))}</span><div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${pg?'color:var(--text-secondary)':''}"><span data-a="pk" data-i="${c.id}" role="button" style="display:inline-flex;vertical-align:middle;margin-right:6px">${iconDot(c,col,18)}</span>${esc(c.n)}</div><span style="flex:0 0 auto;font-size:10px;white-space:nowrap;color:${dd?'var(--text-secondary)':'var(--text-warning)'}">${dd?pad(dd):'--'}</span>`;
     if(S.fe)h+=ibt('mup',c.id,'chevron-up','Subir','sm2')+ibt('mdn',c.id,'chevron-down','Descer','sm2')+ibt('conta-edit',c.id,'pencil','Editar conta','sm2');
     else h+=`<input class="in r ${v>0?(pg?'pg':'up'):''}${isEd(c,k)?' ed':''}" style="width:84px" data-c="${c.id}|${k}" value="${v?nf(v):''}" placeholder="0,00" inputmode="decimal">`;
     h+='</div>'});
@@ -373,7 +373,7 @@ function vFin(){
   return h+(S.fsub==='plan'?(isPh()?vPhone():vPlan()):vCart())}
 const VIEWS={hoje:vHoje,comp:vComp,agenda:vAgenda,tar:vTar,notas:vNotas,fin:vFin};
 function mConta(id){const c=id&&D.contas.find(x=>x.id===id);
-  S.set=0;$('#ov').innerHTML=`<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${c?'Editar conta':'Nova conta'}</p><form data-form="conta"><input type="hidden" name="id" value="${c?c.id:''}"><label class="fl"><small>Nome</small><input class="f2" type="text" name="n" required value="${esc(c?c.n:'')}"></label><label class="fl"><small>Vencimento (ex.: dia 10)</small><input class="f2" type="text" name="d" value="${esc(c?c.d||'':'')}"></label>${c?`<div style="margin-top:10px">${bt('pk',c.id,'Ícone, cor e valor fixo','','pencil')}</div>`:''}<div class="sg" style="justify-content:flex-end;margin-top:12px">${c?bt('conta-del',c.id,'Excluir','dg','trash','style="margin-right:auto"'):''}${bt('setclose',null,'Cancelar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
+  S.set=0;$('#ov').innerHTML=`<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${c?'Editar conta':'Nova conta'}</p><form data-form="conta"><input type="hidden" name="id" value="${c?c.id:''}"><label class="fl"><small>Nome</small><input class="f2" type="text" name="n" required value="${esc(c?c.n:'')}"></label><label class="fl"><small>Dia do vencimento (1 a 31)</small><input class="f2" type="text" name="d" value="${esc(c?c.d||'':'')}"></label>${c?`<div style="margin-top:10px">${bt('pk',c.id,'Ícone, cor e valor fixo','','pencil')}</div>`:''}<div class="sg" style="justify-content:flex-end;margin-top:12px">${c?bt('conta-del',c.id,'Excluir','dg','trash','style="margin-right:auto"'):''}${bt('setclose',null,'Cancelar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
 const IC={
 cartao:['Cartão de crédito','<path d="M3 5m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z"/><path d="M3 10l18 0"/><path d="M7 15l.01 0"/><path d="M11 15l2 0"/>'],
@@ -398,6 +398,10 @@ function moveConta(id,tid,before){
   const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),it=l.find(x=>x.id===id);if(!it||id===tid)return;
   l.splice(l.indexOf(it),1);const t=l.findIndex(x=>x.id===tid);if(t<0)return;l.splice(t+(before?0:1),0,it);
   l.forEach((c,n)=>{if(c.i!==n){c.i=n;touch(c)}});FIT=false}
+function modalVP(){
+  const c=S.vp&&D.contas.find(x=>x.id===S.vp&&!x.x);if(!c)return '';const cd=cardOf(c),cur=dueDay(c);
+  let g='';for(let n=1;n<=31;n++)g+=`<div class="dgb${cur===n?' on':''}" data-a="vday" data-i="${c.id}|${n}" role="button">${pad(n)}</div>`;
+  return `<div class="ov"><div class="md" style="width:min(340px,94vw)"><p style="font-size:16px;font-weight:500;margin:0 0 2px">Dia do vencimento</p><p class="sm" style="margin:0 0 10px">${esc(c.n)}${cd?' · muda também o vencimento do cartão':''}</p><div class="dg7">${g}</div><div class="sg" style="justify-content:flex-end;margin-top:12px">${cd?'':bt('vnone',c.id,'Sem data')}${bt('vclose',null,'Fechar')}</div></div></div>`}
 function modalPK(){
   const c=S.pk&&D.contas.find(x=>x.id===S.pk&&!x.x);if(!c)return '';
   const cols=PAL.map(p=>`<span class="sw${c.c===p?' on':''}" data-a="setc" data-i="${c.id}" data-c="${p}" style="background:${p}" role="button"></span>`).join('')+`<span class="sw" data-a="setc" data-i="${c.id}" data-c="" role="button" aria-label="Sem cor">${ic('x',12)}</span>`;
@@ -416,7 +420,7 @@ function draw(){
   const nt=$('#nt'),ntv=nt?nt.value:'';
   $('#tabs').innerHTML=tabsHtml();$('#bnav').innerHTML=tabsHtml();
   $('#main').innerHTML=VIEWS[S.t]();applyTone();
-  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalSet();
+  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalVP()||modalSet();
   if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX)SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.v)-20)}else applyW();const m2=$('#mx');if(m2)m2.scrollLeft=SX}
   else if(S.t==='fin')upd();
   if(nt&&$('#nt'))$('#nt').value=ntv;
@@ -511,6 +515,9 @@ const A={
   theme:(el,v)=>{ls('as_theme',v);applyTheme()},
   seti:(el,v)=>{const c=find(D.contas,v);c.ic=el.dataset.c||null;touch(c)},
   pkclose:()=>{S.pk=null;S.pkm=''},
+  vp:(el,v)=>{S.vp=v;$('#ov').innerHTML=''},vclose:()=>{S.vp=null},
+  vday:(el,v)=>{const[id,n]=v.split('|'),c=find(D.contas,id),cd=cardOf(c);if(cd){cd.due=+n;touch(cd)}else{c.d=String(+n);touch(c)}S.vp=null;FIT=false},
+  vnone:(el,v)=>{const c=find(D.contas,v);c.d='';touch(c);S.vp=null;FIT=false},
   mup:(el,v)=>{const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),x=l.findIndex(c=>c.id===v);if(x>0)moveConta(v,l[x-1].id,true)},
   mdn:(el,v)=>{const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),x=l.findIndex(c=>c.id===v);if(x>=0&&x<l.length-1)moveConta(v,l[x+1].id,false)},
   fixo:()=>{const c=find(D.contas,S.pk),el=$('#fx'),raw=el?el.value.trim():'',n=raw===''?0:pn(raw),st=($('#fxm')||{}).value||S.pks||mk(today());if(!c)return;S.pks=st;
@@ -542,7 +549,7 @@ function loginView(err=''){
 
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');
-  if(!el){if(e.target.closest('.md'))return;if(S.pk||S.pc){S.pk=null;S.pc='';S.pkm='';draw()}return}
+  if(!el){if(e.target.closest('.md'))return;if(S.pk||S.pc||S.vp){S.pk=null;S.pc='';S.pkm='';S.vp=null;draw()}return}
   const a=el.dataset.a,v=el.dataset.i;
   if(el.tagName==='A')e.preventDefault();
   const gv=$('#gv');if(gv)S.g.v=gv.value;
@@ -590,7 +597,7 @@ document.addEventListener('focusout',e=>{
   if(d.d)growW('v');
   setTimeout(()=>{if(S.t==='fin'||S.t==='notas'){/* mantém */}},0)});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&(S.set||S.rd||S.pk||$('#ov').innerHTML)){S.set=0;S.rd='';S.pk=null;S.md=null;$('#ov').innerHTML='';return}
+  if(e.key==='Escape'&&(S.set||S.rd||S.pk||S.vp||$('#ov').innerHTML)){S.set=0;S.rd='';S.pk=null;S.vp=null;S.md=null;$('#ov').innerHTML='';return}
   if(e.target.id==='nt'&&e.key==='Enter'){addTask();draw();$('#nt')?.focus()}
   if(e.target.dataset&&(e.target.dataset.c||e.target.dataset.e||e.target.dataset.so)&&e.key==='Enter')e.target.blur()});
 document.addEventListener('mousedown',e=>{
