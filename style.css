@@ -199,3 +199,5 @@ tr.dropb td{box-shadow:inset 0 -2px 0 var(--text-accent)}
 .ib:hover{background:var(--surface-1)}
 .ib.on{outline:1.5px solid var(--border-accent);background:var(--bg-accent)}
 .sw.on{outline:2px solid var(--text-primary);outline-offset:1px}
+.cn .cfg{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;padding:3px;border-radius:6px;cursor:pointer;color:var(--text-muted)}
+.cn .cfg:hover{color:var(--text-primary);background:var(--surface-1)}
