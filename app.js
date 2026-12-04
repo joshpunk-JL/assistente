@@ -167,8 +167,8 @@ const nmx=x=>esc(x.n)+(x.rec?` <span title="Compromisso recorrente">${ic('repeat
 const pn=s=>{const v=parseNum(s);return v==null||v===undefined?0:v};
 const pv=s=>{const n=pn(s);return n>0?n:0};
 const colp=k=>!!(UI.col&&UI.col[k]);
-const chev=k=>`<span data-a="tgc" data-i="${k}" role="button" aria-label="Recolher ou expandir" title="Recolher / expandir" style="display:inline-flex;cursor:pointer;margin-right:4px;vertical-align:middle;color:var(--text-secondary)">${ic(colp(k)?'chevron-right':'chevron-down',18)}</span>`;
-const openT=()=>live(D.tarefas).filter(t=>!t.d).sort((a,b)=>(b.s||0)-(a.s||0));
+const chev=k=>`<span data-a="tgc" data-i="${k}" role="button" aria-label="Recolher ou expandir" title="Recolher / expandir" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;color:var(--text-secondary);min-width:40px;min-height:36px;margin:-8px 0 0 -10px">${ic(colp(k)?'chevron-right':'chevron-down',24)}</span>`;
+const openT=()=>live(D.tarefas).filter(t=>!t.d).sort((a,b)=>(b.s||0)-(a.s||0)||(a.i??1e9)-(b.i??1e9));
 const pdate=()=>S.g.dia?addD(today(),-1):today();
 
 const vin=x=>x.v?`<input class="f2 pv" type="text" inputmode="decimal" data-c="${x.id}|${mk(x.dk)}" value="${nf(x.amt)}" aria-label="Valor da conta" title="Alterar o valor muda também a planilha de Finanças">`:'';
@@ -191,7 +191,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 29</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 30</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -289,7 +289,7 @@ function vTar(){
   h+='</div>';
   const o=openT().filter(t=>S.tl==='Todas'||t.l===S.tl),dn=live(D.tarefas).filter(t=>t.d&&(S.tl==='Todas'||t.l===S.tl));
   h+=`<p class="sm" style="font-weight:500;margin:0 0 2px">${chev('tf')}A fazer (${o.length})</p>`;
-  if(!colp('tf'))o.forEach(t=>{h+=`<div style="border-top:.5px solid var(--border)"><div class="rw2" style="border-top:0"><span data-a="tdone" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('circle',22,'var(--text-muted)')}</span>${S.tx===t.id?`<input class="f2" id="tedt" type="text" value="${esc(t.n)}" style="flex:1;margin:0!important" aria-label="Editar tarefa">`:`<span data-a="tdone" data-i="${t.id}" style="flex:1;font-size:14px">${esc(t.n)}</span><span data-a="tedit" data-i="${t.id}" role="button" aria-label="Editar tarefa" title="Editar o texto" style="display:flex;cursor:pointer">${ic('pencil',17,'var(--text-muted)')}</span>`}${tag(t.l,'tagopen',t.id)}<span data-a="tstar" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('star',19,t.s?AMB:'var(--text-muted)')}</span></div>`;
+  if(!colp('tf'))o.forEach(t=>{h+=`<div data-tr="${t.id}" style="border-top:.5px solid var(--border)"><div class="rw2" style="border-top:0"><span class="tgrip" data-i="${t.id}" title="Segure e arraste para mudar a ordem" aria-label="Mover tarefa">${ic('grip',18)}</span><span data-a="tdone" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('circle',22,'var(--text-muted)')}</span>${S.tx===t.id?`<input class="f2" id="tedt" type="text" value="${esc(t.n)}" style="flex:1;margin:0!important" aria-label="Editar tarefa">`:`<span data-a="tdone" data-i="${t.id}" style="flex:1;font-size:14px">${esc(t.n)}</span><span data-a="tedit" data-i="${t.id}" role="button" aria-label="Editar tarefa" title="Editar o texto" style="display:flex;cursor:pointer">${ic('pencil',17,'var(--text-muted)')}</span>`}${tag(t.l,'tagopen',t.id)}<span data-a="tstar" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('star',19,t.s?AMB:'var(--text-muted)')}</span></div>`;
     if(S.te===t.id){h+='<div class="sg" style="padding:0 0 8px 32px">';TL.forEach(l=>{h+=`<span style="${t.l===l?'outline:1.5px solid var(--border-accent);border-radius:8px;':''}">${tag(l,'tagset',t.id+'|'+l)}</span>`});h+='</div>'}h+='</div>'});
   if(!colp('tf')&&!o.length)h+='<p class="sm" style="margin:6px 0">Nenhuma tarefa aberta aqui.</p>';
   if(dn.length){h+=`<p class="sm" style="font-weight:500;margin:14px 0 2px">${chev('tc')}Concluídas (${dn.length})</p>`;if(!colp('tc')){dn.forEach(t=>{h+=`<div class="rw2"><span data-a="tdone" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('circle-check',22,GRN)}</span>${S.tx===t.id?`<input class="f2" id="tedt" type="text" value="${esc(t.n)}" style="flex:1;margin:0!important" aria-label="Editar tarefa">`:`<span data-a="tdone" data-i="${t.id}" style="flex:1;font-size:14px;color:var(--text-secondary);text-decoration:line-through;cursor:pointer">${esc(t.n)}</span><span data-a="tedit" data-i="${t.id}" role="button" aria-label="Editar tarefa" title="Editar o texto" style="display:flex;cursor:pointer">${ic('pencil',17,'var(--text-muted)')}</span>`}</div>`});h+=`<div style="margin-top:10px">${bt('clr',null,'Limpar concluídas')}</div>`}}
@@ -410,6 +410,12 @@ function moveConta(id,tid,before){
   const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),it=l.find(x=>x.id===id);if(!it||id===tid)return;
   l.splice(l.indexOf(it),1);const t=l.findIndex(x=>x.id===tid);if(t<0)return;l.splice(t+(before?0:1),0,it);
   l.forEach((c,n)=>{if(c.i!==n){c.i=n;touch(c)}});FIT=false}
+function moveTask(id,tid,before){
+  const l=openT(),it=l.find(x=>x.id===id),tg=l.find(x=>x.id===tid);if(!it||!tg||id===tid)return;
+  if((it.s||0)!==(tg.s||0)){it.s=tg.s||0;touch(it)}
+  l.splice(l.indexOf(it),1);const t=l.indexOf(tg);l.splice(t+(before?0:1),0,it);
+  l.sort((a,b)=>(b.s||0)-(a.s||0)||0);
+  l.forEach((c,n)=>{if(c.i!==n*10){c.i=n*10;touch(c)}})}
 function modalVP(){
   const c=S.vp&&D.contas.find(x=>x.id===S.vp&&!x.x);if(!c)return '';const cd=cardOf(c),cur=dueDay(c);
   let g='';for(let n=1;n<=31;n++)g+=`<div class="dgb${cur===n?' on':''}" data-a="vday" data-i="${c.id}|${n}" role="button">${pad(n)}</div>`;
@@ -441,7 +447,7 @@ function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELEC
 function go(t){dropEmpty();S.t=t;ls('as_tab',t);S.no=null;S.nd=0;S.te=null;S.ok='';S.gm=0;resetForm();S.rd='';SPX=0;S.dd=null;S.set=0;S.md=null;if(t==='hoje')S.hd=0;if(t==='comp')S.fm='e';if(t==='fin')FIT=false;SX=0;draw();scrollTo(0,0)}
 function resetForm(){S.ne=0;S.nerr='';S.ee='';S.ed='';S.nh='';S.nm='00';S.nn='';S.nr='none';S.nu=''}
 function dropEmpty(){if(!S.no)return;const n=D.notas.find(x=>x.id===S.no);if(n&&!n.t&&!n.c){if(n.u){n.x=1;touch(n)}else D.notas.splice(D.notas.indexOf(n),1)}}
-function addTask(){const el=$('#nt'),v=el?el.value.trim():'';if(!v){S.err='Digite o nome da tarefa';return}S.err='';const t={id:uid(),n:v,l:S.tl==='Todas'?'Geral':S.tl,d:0,s:0};D.tarefas.push(t);touch(t)}
+function addTask(){const el=$('#nt'),v=el?el.value.trim():'';if(!v){S.err='Digite o nome da tarefa';return}S.err='';const t={id:uid(),n:v,l:S.tl==='Todas'?'Geral':S.tl,d:0,s:0,i:Math.max(0,...live(D.tarefas).map(x=>x.i??0))+10};D.tarefas.push(t);touch(t)}
 function saveEv(){
   const nv=S.nn.trim();
   if(!nv){S.nerr='Digite o nome do compromisso';return false}
@@ -627,6 +633,13 @@ document.addEventListener('mousedown',e=>{
   const mv=ev=>{W[k]=Math.max(50,w0+ev.clientX-x0);applyW()};
   const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);UI.w[k]=W[k];ls('as_ui',UI)};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});
+let DT=null;
+const clrDt=()=>document.querySelectorAll('[data-tr].dropt,[data-tr].dropb').forEach(t=>t.classList.remove('dropt','dropb'));
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.tgrip');if(!g)return;e.preventDefault();DT={id:g.dataset.i,t:null,top:true};try{g.setPointerCapture(e.pointerId)}catch(x){}document.body.classList.add('dragging')});
+document.addEventListener('pointermove',e=>{if(!DT)return;const el=document.elementFromPoint(e.clientX,e.clientY),r0=el&&el.closest('[data-tr]');clrDt();DT.t=null;
+  if(r0&&r0.dataset.tr!==DT.id){const r=r0.getBoundingClientRect(),top=e.clientY<r.top+r.height/2;r0.classList.add(top?'dropt':'dropb');DT.t=r0.dataset.tr;DT.top=top}});
+const endDt=ok=>{if(!DT)return;const d=DT;DT=null;document.body.classList.remove('dragging');clrDt();if(ok&&d.t){moveTask(d.id,d.t,d.top);draw()}};
+document.addEventListener('pointerup',()=>endDt(true));document.addEventListener('pointercancel',()=>endDt(false));
 let DR=null;
 const clrDrop=()=>document.querySelectorAll('tr.dropt,tr.dropb').forEach(t=>t.classList.remove('dropt','dropb'));
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.grip');if(!g)return;e.preventDefault();DR={id:g.dataset.i,t:null,top:true};try{g.setPointerCapture(e.pointerId)}catch(x){}document.body.classList.add('dragging')});
