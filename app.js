@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 22</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 23</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -344,7 +344,7 @@ function vPlan(){
   M.forEach(k=>{h+=`<td class="num sd" id="sd${k}"></td>`});
   h+='</tr><tr><td colspan="3" class="l lab sm stk cs" style="background:var(--surface-1)">Pago e a pagar</td>';
   M.forEach(k=>{h+=`<td class="pgl" id="pg${k}"></td>`});
-  h+=`</tr></tfoot></table></div><div class="ab2" data-a="cadd" role="button">${ic('plus',14)} Nova conta</div><div class="ab2" data-a="addm" role="button">${ic('calendar-plus',14)} Novo mês</div>`;
+  h+=`</tr></tfoot></table><div id="mxs"></div></div><div class="ab2" data-a="cadd" role="button">${ic('plus',14)} Nova conta</div><div class="ab2" data-a="addm" role="button">${ic('calendar-plus',14)} Novo mês</div>`;
   h+='<div class="lg"><span><b style="font-weight:500;color:var(--text-primary)">Branco brilhante</b> = a pagar</span><span><b style="font-weight:400;color:var(--text-muted)">Cinza</b> = pago: <b style="font-weight:400;color:var(--text-success)">check verde</b> sai desta conta, <b style="font-weight:400;color:var(--text-accent)">check azul</b> foi pago de outra conta e não desconta do saldo</span><span><span class="sq"></span> valor alterado por você</span><span>Arraste a borda do cabeçalho para mudar a largura. Dois cliques na borda ajustam ao conteúdo.</span></div>';
   return h}
 function vPhone(){
@@ -407,7 +407,7 @@ function modalPK(){
   const ics=Object.keys(IC).map(k=>`<span class="ib${c.ic===k?' on':''}" data-a="seti" data-i="${c.id}" data-c="${k}" title="${IC[k][0]}" role="button" aria-label="${IC[k][0]}">${ic('ic-'+k,22,rowCol(c)||'var(--text-primary)')}</span>`).join('')+`<span class="ib${c.ic?'':' on'}" data-a="seti" data-i="${c.id}" data-c="" title="Sem ícone" role="button" aria-label="Sem ícone">${ic('x',18,'var(--text-muted)')}</span>`;
   return `<div class="ov"><div class="md" style="width:min(420px,94vw)"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${esc(c.n)}</p><p class="sm" style="margin:0 0 6px">Ícone</p><div class="ig">${ics}</div><p class="sm" style="margin:12px 0 6px">Cor</p><div class="sg" style="gap:8px">${cols}</div><p class="sm" style="margin:14px 0 6px">Valor fixo</p><div class="sg" style="flex-wrap:nowrap;align-items:center"><span class="sm" style="white-space:nowrap">A partir de</span><select class="f2" id="fxm" style="width:auto">${rangeM().map(k=>`<option value="${k}"${k===(S.pks||mk(today()))?' selected':''}>${mlab(k)}</option>`).join('')}</select></div><div class="sg" style="flex-wrap:nowrap;margin-top:6px"><input class="f2" id="fx" type="text" inputmode="decimal" placeholder="0,00" value="${c.fx?nf(c.fx):''}" style="text-align:right">${bt('fixo',null,'Aplicar','sa')}</div><p class="sm" style="font-size:11px;margin:6px 0 0">${S.pkm||'Troca o valor do mês escolhido e de todos os seguintes, e vale também para os meses novos. Meses já pagos não mudam. Depois, cada mês continua editável à mão. Dica: antes de abrir aqui, clique no valor do mês em que quer começar.'}</p><div class="sg" style="justify-content:flex-end;margin-top:12px">${bt('pkclose',null,'Fechar')}</div></div></div>`}
 const applyTheme=()=>{const t=lg('as_theme','auto');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else document.documentElement.removeAttribute('data-theme')};
-let SX=0,DEF=null;
+let SX=0,DEF=null,SPX=0;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function instUi(){const b=$('#inst');if(b)b.hidden=!DEF||standalone()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;instUi();if(S.set)draw()});
@@ -420,12 +420,12 @@ function draw(){
   $('#tabs').innerHTML=tabsHtml();$('#bnav').innerHTML=tabsHtml();
   $('#main').innerHTML=VIEWS[S.t]();applyTone();
   $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalVP()||modalSet();
-  if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX)SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.v)-20)}else applyW();const m2=$('#mx');if(m2)m2.scrollLeft=SX}
+  if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX){SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.v)-4);const tb=$('#tbl'),need=SX-(tb.offsetWidth-m2.clientWidth);if(need>0)SPX=tb.offsetWidth+need}}else applyW();const m2=$('#mx'),sp=$('#mxs');if(sp&&SPX)sp.style.left=SPX+'px';if(m2)m2.scrollLeft=SX}
   else if(S.t==='fin')upd();
   if(nt&&$('#nt'))$('#nt').value=ntv;
   instUi();setSt()}
 function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#main').contains(a)){return}if(S.set||S.rd)return;draw()}
-function go(t){dropEmpty();S.t=t;ls('as_tab',t);S.no=null;S.nd=0;S.te=null;S.ok='';S.gm=0;resetForm();S.rd='';S.dd=null;S.set=0;S.md=null;if(t==='hoje')S.hd=0;if(t==='comp')S.fm='e';if(t==='fin')FIT=false;SX=0;draw();scrollTo(0,0)}
+function go(t){dropEmpty();S.t=t;ls('as_tab',t);S.no=null;S.nd=0;S.te=null;S.ok='';S.gm=0;resetForm();S.rd='';SPX=0;S.dd=null;S.set=0;S.md=null;if(t==='hoje')S.hd=0;if(t==='comp')S.fm='e';if(t==='fin')FIT=false;SX=0;draw();scrollTo(0,0)}
 function resetForm(){S.ne=0;S.nerr='';S.ee='';S.ed='';S.nh='';S.nm='00';S.nn='';S.nr='none';S.nu=''}
 function dropEmpty(){if(!S.no)return;const n=D.notas.find(x=>x.id===S.no);if(n&&!n.t&&!n.c){if(n.u){n.x=1;touch(n)}else D.notas.splice(D.notas.indexOf(n),1)}}
 function addTask(){const el=$('#nt'),v=el?el.value.trim():'';if(!v){S.err='Digite o nome da tarefa';return}S.err='';const t={id:uid(),n:v,l:S.tl==='Todas'?'Geral':S.tl,d:0,s:0};D.tarefas.push(t);touch(t)}

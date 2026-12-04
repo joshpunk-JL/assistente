@@ -84,7 +84,7 @@ textarea.f2{height:auto!important;padding:10px!important;line-height:1.5!importa
 .np{display:grid;grid-template-columns:290px 1fr;gap:14px;align-items:start}
 .tc{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-bottom:8px;font-size:12px;color:var(--text-secondary)}
 .tc input[type=range]{width:140px;margin:0;background:transparent;accent-color:var(--text-accent)}
-.mx{overflow-x:scroll;overflow-y:hidden;border:.5px solid var(--border);border-radius:10px;scrollbar-width:auto;scrollbar-color:var(--text-muted) var(--surface-1)}
+.mx{position:relative;overflow-x:scroll;overflow-y:hidden;border:.5px solid var(--border);border-radius:10px;scrollbar-width:auto;scrollbar-color:var(--text-muted) var(--surface-1)}
 .mx::-webkit-scrollbar{height:14px}
 .mx::-webkit-scrollbar-track{background:var(--surface-1);border-radius:0 0 10px 10px}
 .mx::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:7px;border:3px solid var(--surface-1)}
@@ -210,3 +210,4 @@ tr.dropb td{box-shadow:inset 0 -2px 0 var(--text-accent)}
 .dgb{display:flex;align-items:center;justify-content:center;height:36px;border:.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px}
 .dgb:hover{background:var(--surface-1)}
 .dgb.on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+#mxs{position:absolute;top:0;width:1px;height:1px;pointer-events:none}
