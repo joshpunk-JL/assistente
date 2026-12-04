@@ -164,7 +164,7 @@ tr.hl td{background:var(--surface-1)}
  #bnav .tbn{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:7px 0 6px;font-size:8px;white-space:nowrap;border-radius:0;justify-content:center;align-items:center}
  #bnav .tbn.on{background:none}
  #bnav .tbn .ic{width:20px;height:20px}
- .pn2{grid-template-columns:1fr}.pn2>.col{order:2}.pn2>.calc{order:1}
+ .pn2{display:flex;flex-direction:column;gap:14px;align-items:stretch}.pn2>.col{display:contents}.pn2>.col>*{order:1}.pn2>.calc{order:2}.pn2>.col>.dcard{order:3}
  .cc{min-height:48px;padding:3px}.chip{display:none}.dots{display:flex}
  .wk .cc{min-height:120px}
  .hgrid{grid-template-columns:1fr;justify-items:center;gap:8px}.hgrid>div:last-child{text-align:center!important}
