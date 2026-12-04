@@ -153,7 +153,7 @@ const TG={'Trabalho':['var(--bg-accent)','var(--text-accent)'],'Casa':['var(--bg
 const TL=['Geral','Casa','Finanças','Compras','Trabalho'];
 const RED='var(--text-danger)',BLU='var(--text-accent)',AMB='var(--text-warning)',GRN='var(--text-success)';
 UI.tone=UI.tone??6;UI.w=UI.w||{};
-const S={t:lg('as_tab','hoje'),hd:0,fm:'e',av:'mes',sel:today(),ref:today(),ne:0,nerr:'',ee:'',ed:'',nh:'',nm:'00',nn:'',nr:'none',nu:'',rd:'',rch:'one',dc:'',tl:'Todas',te:null,no:null,nd:0,q:'',gm:0,g:{k:'',v:'',par:0,n:12,mode:'tot',dia:0},gerr:'',ok:'',cr:'atual',fsub:'plan',dd:null,pk:null,err:'',set:0,fm2:mk(today()),fe:0,fc:1,o:'',md:null,pc:'',pkm:''};
+const S={t:lg('as_tab','hoje'),hd:0,fm:'e',av:'mes',sel:today(),ref:today(),ne:0,nerr:'',ee:'',ed:'',nh:'',nm:'00',nn:'',nr:'none',nu:'',rd:'',rch:'one',dc:'',tl:'Todas',te:null,no:null,nd:0,q:'',gm:0,g:{k:'',v:'',par:0,n:12,mode:'tot',dia:0},gerr:'',ok:'',cr:'atual',fsub:'plan',dd:null,pk:null,err:'',set:0,fm2:mk(today()),fe:0,fc:1,o:'',md:null,pc:'',pkm:'',pks:'',lf:null};
 let LAN=[];
 const isPh=()=>matchMedia('(max-width:760px)').matches;
 const ic=(n,s=16,c)=>`<svg class="ic" width="${s}" height="${s}" style="${c?'color:'+c:''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 19</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 20</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -402,7 +402,7 @@ function modalPK(){
   const c=S.pk&&D.contas.find(x=>x.id===S.pk&&!x.x);if(!c)return '';
   const cols=PAL.map(p=>`<span class="sw${c.c===p?' on':''}" data-a="setc" data-i="${c.id}" data-c="${p}" style="background:${p}" role="button"></span>`).join('')+`<span class="sw" data-a="setc" data-i="${c.id}" data-c="" role="button" aria-label="Sem cor">${ic('x',12)}</span>`;
   const ics=Object.keys(IC).map(k=>`<span class="ib${c.ic===k?' on':''}" data-a="seti" data-i="${c.id}" data-c="${k}" title="${IC[k][0]}" role="button" aria-label="${IC[k][0]}">${ic('ic-'+k,22,rowCol(c)||'var(--text-primary)')}</span>`).join('')+`<span class="ib${c.ic?'':' on'}" data-a="seti" data-i="${c.id}" data-c="" title="Sem ícone" role="button" aria-label="Sem ícone">${ic('x',18,'var(--text-muted)')}</span>`;
-  return `<div class="ov"><div class="md" style="width:min(420px,94vw)"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${esc(c.n)}</p><p class="sm" style="margin:0 0 6px">Ícone</p><div class="ig">${ics}</div><p class="sm" style="margin:12px 0 6px">Cor</p><div class="sg" style="gap:8px">${cols}</div><p class="sm" style="margin:14px 0 6px">Valor fixo, do mês atual em diante</p><div class="sg" style="flex-wrap:nowrap"><input class="f2" id="fx" type="text" inputmode="decimal" placeholder="0,00" value="${c.fx?nf(c.fx):''}" style="text-align:right">${bt('fixo',null,'Aplicar','sa')}</div><p class="sm" style="font-size:11px;margin:6px 0 0">${S.pkm||'Preenche todos os meses de agora em diante e vale também para os meses novos. Meses que você já alterou à mão e meses já pagos não mudam. Apague o campo e aplique para tirar o valor fixo.'}</p><div class="sg" style="justify-content:flex-end;margin-top:12px">${bt('pkclose',null,'Fechar')}</div></div></div>`}
+  return `<div class="ov"><div class="md" style="width:min(420px,94vw)"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${esc(c.n)}</p><p class="sm" style="margin:0 0 6px">Ícone</p><div class="ig">${ics}</div><p class="sm" style="margin:12px 0 6px">Cor</p><div class="sg" style="gap:8px">${cols}</div><p class="sm" style="margin:14px 0 6px">Valor fixo</p><div class="sg" style="flex-wrap:nowrap;align-items:center"><span class="sm" style="white-space:nowrap">A partir de</span><select class="f2" id="fxm" style="width:auto">${rangeM().map(k=>`<option value="${k}"${k===(S.pks||mk(today()))?' selected':''}>${mlab(k)}</option>`).join('')}</select></div><div class="sg" style="flex-wrap:nowrap;margin-top:6px"><input class="f2" id="fx" type="text" inputmode="decimal" placeholder="0,00" value="${c.fx?nf(c.fx):''}" style="text-align:right">${bt('fixo',null,'Aplicar','sa')}</div><p class="sm" style="font-size:11px;margin:6px 0 0">${S.pkm||'Troca o valor do mês escolhido e de todos os seguintes, e vale também para os meses novos. Meses já pagos não mudam. Depois, cada mês continua editável à mão. Dica: antes de abrir aqui, clique no valor do mês em que quer começar.'}</p><div class="sg" style="justify-content:flex-end;margin-top:12px">${bt('pkclose',null,'Fechar')}</div></div></div>`}
 const applyTheme=()=>{const t=lg('as_theme','auto');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else document.documentElement.removeAttribute('data-theme')};
 let SX=0,DEF=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -506,17 +506,17 @@ const A={
     live(D.contas).forEach(c=>{const nv=c.fx||c.v[last];if(nv){c.v[nk]=nv;c.o[nk]=nv;touch(c)}});S.fm2=nk;dirty();FIT=false},
   del:(el,v)=>{S.dd=v},delno:()=>{S.dd=null},
   delok:(el,v)=>{const c=find(D.contas,v);c.x=1;touch(c);S.dd=null;FIT=false},
-  pk:(el,v)=>{S.pk=S.pk===v?null:v;S.pkm='';$('#ov').innerHTML=''},
+  pk:(el,v)=>{S.pk=S.pk===v?null:v;S.pkm='';S.pks=(S.lf&&S.lf.id===v)?S.lf.k:mk(today());$('#ov').innerHTML=''},
   setc:(el,v)=>{const c=find(D.contas,v);c.c=el.dataset.c||null;touch(c)},
   theme:(el,v)=>{ls('as_theme',v);applyTheme()},
   seti:(el,v)=>{const c=find(D.contas,v);c.ic=el.dataset.c||null;touch(c)},
   pkclose:()=>{S.pk=null;S.pkm=''},
   mup:(el,v)=>{const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),x=l.findIndex(c=>c.id===v);if(x>0)moveConta(v,l[x-1].id,true)},
   mdn:(el,v)=>{const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),x=l.findIndex(c=>c.id===v);if(x>=0&&x<l.length-1)moveConta(v,l[x+1].id,false)},
-  fixo:()=>{const c=find(D.contas,S.pk),el=$('#fx'),raw=el?el.value.trim():'',n=raw===''?0:pn(raw);if(!c)return;
+  fixo:()=>{const c=find(D.contas,S.pk),el=$('#fx'),raw=el?el.value.trim():'',n=raw===''?0:pn(raw),st=($('#fxm')||{}).value||S.pks||mk(today());if(!c)return;S.pks=st;
     if(!n){delete c.fx;touch(c);S.pkm='Valor fixo removido. Os valores dos meses continuam como estão.';return}
-    c.fx=n;const cur=mk(today());let a=0,b=0;rangeM().filter(k=>k>=cur).forEach(k=>{if(isEd(c,k)||c.p[k]){b++;return}c.v[k]=n;c.o[k]=n;a++});
-    touch(c);S.pkm=`Aplicado em ${a} ${a===1?'mês':'meses'}${b?`; ${b} ${b===1?'mês ficou':'meses ficaram'} como estava${b===1?'':'m'} (alterado${b===1?'':'s'} à mão ou já pago${b===1?'':'s'})`:''}.`;FIT=false},
+    c.fx=n;let a=0,b=0;rangeM().filter(k=>k>=st).forEach(k=>{if(c.p[k]){b++;return}c.v[k]=n;c.o[k]=n;a++});
+    touch(c);S.pkm=`Aplicado de ${mlab(st)} em diante: ${a} ${a===1?'mês':'meses'}${b?`; ${b} já ${b===1?'pago ficou':'pagos ficaram'} como estava${b===1?'':'m'}`:''}.`;FIT=false},
   settings:()=>{S.set=1;S.rd=''},
   setclose:()=>{S.set=0;$('#ov').innerHTML=''},
   sync:async()=>{await push();draw()},
@@ -575,10 +575,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='nvd'){S.ed=e.target.value;return}
+  if(id==='fxm'){S.pks=e.target.value;S.pkm='';return}
   if(id==='nvr'){S.nr=e.target.value;draw();return}
   if(id==='nvh'){S.nh=e.target.value;S.nerr='';if(S.nh==='')S.nm='00';draw();return}
   if(id==='nvm'){S.nm=e.target.value;return}
   if(id==='gn'){S.g.n=+e.target.value;$('#gp').innerHTML=gpHtml()}});
+document.addEventListener('focusin',e=>{const d=e.target.dataset;if(d&&d.c){const[id,k]=d.c.split('|');S.lf={id,k}}});
 document.addEventListener('focusout',e=>{
   const el=e.target,d=el.dataset;if(!d)return;
   if(d.c){const[cid,k]=d.c.split('|'),c=find(D.contas,cid);el.value=c.v[k]?nf(c.v[k]):'';if(S.fsub==='plan'&&!isPh())growW(k)}
