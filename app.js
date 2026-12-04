@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 24</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 25</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -308,9 +308,9 @@ function fitW(k){
   return Math.max(124,Math.ceil(Math.max(n1,n2,n3)))}
 function fitAll(){colKeys().forEach(k=>{W[k]=UI.w[k]||fitW(k)});applyW()}
 function growW(k){if(UI.w[k])return;const w=fitW(k);if(w>(W[k]||0)){W[k]=w;applyW()}}
-const colKeys=()=>['t','v','c',...rangeM()];
+const colKeys=()=>['t','c','v',...rangeM()];
 function applyW(){const cols=document.querySelectorAll('#tbl col'),ks=colKeys();let t=0;ks.forEach((k,i)=>{const w=W[k]||124;if(cols[i])cols[i].style.width=w+'px';t+=w});
-  const tb=$('#tbl');if(!tb)return;tb.style.width=t+'px';tb.style.setProperty('--l1',(W.t||86)+'px');tb.style.setProperty('--l2',((W.t||86)+(W.v||60))+'px')}
+  const tb=$('#tbl');if(!tb)return;tb.style.width=t+'px';tb.style.setProperty('--l1',(W.t||86)+'px');tb.style.setProperty('--l2',((W.t||86)+(W.c||200))+'px')}
 const rsz=k=>`<div class="rs" data-k="${k}" title="Arraste para ajustar. Clique duas vezes para ajustar ao conteúdo."></div>`;
 const dueTxt=c=>{const d=dueDay(c);return d?pad(d):''};
 const pk=(c,k)=>c.p[k]===2?BLU:c.p[k]?GRN:RED;
@@ -324,7 +324,7 @@ function upd(){const R=calc();
 function vPlan(){
   const R=calc(),M=rangeM(),cur=mk(today()),cs=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0));
   let h=`<div class="tc"><span>Tom de cinza das linhas de conta</span><input type="range" min="0" max="24" step="1" value="${UI.tone}" data-t="1" aria-label="Tom de cinza das linhas"><span id="tv" style="min-width:30px">${UI.tone}%</span>${bt('trst',null,'Padrão','sm3')}</div>`;
-  h+='<div class="mx" id="mx"><table id="tbl"><colgroup>'+colKeys().map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="stk c0"></th><th class="l stk c1">Venc.'+rsz('v')+'</th><th class="l stk c2">Conta'+rsz('c')+'</th>';
+  h+='<div class="mx" id="mx"><table id="tbl"><colgroup>'+colKeys().map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="stk c0"></th><th class="l stk c1">Conta'+rsz('c')+'</th><th class="l stk c2">Venc.'+rsz('v')+'</th>';
   M.forEach(k=>{h+=`<th class="mo${k===cur?' cur':''}">${mlab(k)}${k===cur?' · atual':''}<span class="mdel" data-a="mdel" data-i="${k}" role="button" aria-label="Excluir mês" title="Excluir este mês">${ic('trash',13)}</span>${rsz(k)}</th>`});
   h+='</tr></thead><tbody><tr class="hl"><td colspan="3" class="l lab stk cs" style="font-size:12px;background:var(--surface-1)">Saldo remanescente</td>';
   M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r" style="font-size:12px!important" data-so="${k}" value="${nf(R[k].so)}" inputmode="decimal" aria-label="Saldo remanescente" title="${R[k].ov?'Valor digitado por você. Apague para voltar ao cálculo automático (saldo total do mês anterior).':'Calculado: saldo total do mês anterior. Digite para ajustar.'}"><span class="ck${R[k].ov?'':' gh'}" title="Valor digitado por você">${ic('pencil',15,'var(--text-secondary)')}</span></div></td>`});
@@ -333,9 +333,9 @@ function vPlan(){
   h+='</tr>';
   cs.forEach(c=>{const conf=S.dd===c.id,col=rowCol(c),cd=cardOf(c);
     h+=`<tr class="${conf?'dl':'ac2'}" data-r="${c.id}"><td class="ac stk c0"><div class="acr"><div class="grip" data-i="${c.id}" title="Arraste para mover a linha" aria-label="Mover linha">${ic('grip',16)}</div><span class="cfgb" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${ic('settings',16)}</span><div class="tr" data-a="del" data-i="${c.id}" role="button" aria-label="Excluir conta">${ic('trash',16)}</div></div></td>`;
-    h+=`<td class="l stk c1"><div class="vcell${dueDay(c)?'':' none'}" data-a="vp" data-i="${c.id}" role="button" aria-label="Dia do vencimento" title="Escolher o dia do vencimento">${dueDay(c)?pad(dueDay(c)):'--'}</div></td>`;
-    if(conf)h+=`<td class="l stk c2"><div class="cn" style="gap:6px;padding:0 8px"><span style="font-size:12px;color:var(--text-danger);flex:1">Excluir esta conta?</span><span class="mb" data-a="delok" data-i="${c.id}" role="button">Sim</span><span class="mb" data-a="delno" role="button">Não</span></div></td>`;
-    else h+=`<td class="l stk c2"><div class="cn"><span class="dw" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${iconDot(c,col,17)}</span><input class="in" data-n="${c.id}" value="${esc(c.n)}" aria-label="Nome da conta"></div></td>`;
+    if(conf)h+=`<td class="l stk c1"><div class="cn" style="gap:6px;padding:0 8px"><span style="font-size:12px;color:var(--text-danger);flex:1">Excluir esta conta?</span><span class="mb" data-a="delok" data-i="${c.id}" role="button">Sim</span><span class="mb" data-a="delno" role="button">Não</span></div></td>`;
+    else h+=`<td class="l stk c1"><div class="cn"><span class="dw" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${iconDot(c,col,17)}</span><input class="in" data-n="${c.id}" value="${esc(c.n)}" aria-label="Nome da conta"></div></td>`;
+    h+=`<td class="l stk c2"><div class="vcell${dueDay(c)?'':' none'}" data-a="vp" data-i="${c.id}" role="button" aria-label="Dia do vencimento" title="Escolher o dia do vencimento">${dueDay(c)?pad(dueDay(c)):'--'}</div></td>`;
     M.forEach(k=>{const v=c.v[k]||0,pg=!!c.p[k];h+=`<td><div class="cl2"><input class="in r ${pg?'pg':'up'}" data-c="${c.id}|${k}" value="${v?nf(v):''}" placeholder="0,00" inputmode="decimal" aria-label="Valor"><span class="ck" data-a="pd" data-i="${c.id}|${k}" role="button" aria-label="Alternar: a pagar, pago desta conta, pago de outra conta" title="Clique: a pagar → pago desta conta (verde) → pago de outra conta (azul, não desconta)">${ic(pg?'circle-check':'circle',18,pk(c,k))}</span></div></td>`});
     h+='</tr>'});
   h+='</tbody><tfoot class="ft"><tr><td colspan="3" class="l lab stk cs" style="background:var(--surface-1)">− Despesas do mês</td>';

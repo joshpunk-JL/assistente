@@ -96,7 +96,7 @@ th.mo{font-size:15px;color:var(--text-primary);text-align:center}
 th.cur{background:var(--bg-accent);color:var(--text-accent)}
 .stk{position:sticky;z-index:2}
 th.stk{z-index:4}
-.c0{left:0}.c1{left:var(--l1,86px)}.c2{left:var(--l2,146px);border-right:1.5px solid var(--border-strong)}
+.c0{left:0}.c1{left:var(--l1,86px)}.c2{left:var(--l2,286px);border-right:1.5px solid var(--border-strong)}
 .cs{left:0;border-right:1.5px solid var(--border-strong)}
 .rs{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:5}
 .rs:hover{background:var(--border-accent);opacity:.6}
