@@ -96,7 +96,7 @@ th.mo{font-size:15px;color:var(--text-primary);text-align:center}
 th.cur{background:var(--bg-accent);color:var(--text-accent)}
 .stk{position:sticky;z-index:2}
 th.stk{z-index:4}
-.c0{left:0}.c1{left:var(--l1,34px)}.c2{left:var(--l2,230px);border-right:1.5px solid var(--border-strong)}
+.c0{left:0}.c1{left:var(--l1,86px)}.c2{left:var(--l2,146px);border-right:1.5px solid var(--border-strong)}
 .cs{left:0;border-right:1.5px solid var(--border-strong)}
 .rs{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:5}
 .rs:hover{background:var(--border-accent);opacity:.6}
@@ -121,7 +121,7 @@ tr.hl td{background:var(--surface-1)}
 .in.pg{color:var(--text-muted)!important;font-weight:400!important}
 .in.up{color:var(--text-primary)!important;font-weight:500!important}
 .ac{text-align:center}
-.tr{display:flex;align-items:center;justify-content:center;height:30px;cursor:pointer;color:var(--text-muted)}
+.tr{width:26px;display:flex;align-items:center;justify-content:center;height:30px;cursor:pointer;color:var(--text-muted)}
 .tr:hover{color:var(--text-danger)}
 .lab{padding:7px 10px;font-size:13px}
 .ft td{background:var(--surface-1)}
@@ -189,9 +189,11 @@ th.mo .mdel{position:absolute;left:5px;top:50%;transform:translateY(-50%);margin
 .cc.we.sel{background:var(--bg-accent)}
 .ch.we{background:color-mix(in srgb,var(--text-primary) var(--t1,6%),var(--surface-1))}
 .acr{display:flex;align-items:center;justify-content:center;gap:0}
+.cfgb{display:flex;align-items:center;justify-content:center;width:26px;height:30px;cursor:pointer;color:var(--text-muted);border-radius:6px}.cfgb:hover{color:var(--text-primary);background:var(--surface-1)}
+.grip:active,body.dragging .grip{cursor:grabbing}
 .grip{display:flex;align-items:center;justify-content:center;width:26px;height:30px;cursor:grab;color:var(--text-muted);touch-action:none}
 .grip:hover{color:var(--text-primary)}
-body.dragging{user-select:none;cursor:grabbing}
+body.dragging,body.dragging *{user-select:none;cursor:grabbing!important}
 tr.dropt td{box-shadow:inset 0 2px 0 var(--text-accent)}
 tr.dropb td{box-shadow:inset 0 -2px 0 var(--text-accent)}
 .ig{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
