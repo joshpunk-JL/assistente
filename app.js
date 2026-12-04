@@ -166,6 +166,8 @@ function recOpts(d){const dt=pd(d),w=WF[dt.getDay()],fem=dt.getDay()>=1&&dt.getD
 const nmx=x=>esc(x.n)+(x.rec?` <span title="Compromisso recorrente">${ic('repeat',13,'var(--text-muted)')}</span>`:'');
 const pn=s=>{const v=parseNum(s);return v==null||v===undefined?0:v};
 const pv=s=>{const n=pn(s);return n>0?n:0};
+const nkey=n=>n.i??(2e9-(n.u||0)/1e3);
+const notesSorted=()=>live(D.notas).sort((a,b)=>(b.p||0)-(a.p||0)||nkey(a)-nkey(b));
 const colp=k=>!!(UI.col&&UI.col[k]);
 const chev=k=>`<span data-a="tgc" data-i="${k}" role="button" aria-label="Recolher ou expandir" title="Recolher / expandir" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;color:var(--text-secondary);min-width:40px;min-height:36px;margin:-8px 0 0 -10px">${ic(colp(k)?'chevron-right':'chevron-down',24)}</span>`;
 const openT=()=>live(D.tarefas).filter(t=>!t.d).sort((a,b)=>(b.s||0)-(a.s||0)||(a.i??1e9)-(b.i??1e9));
@@ -191,7 +193,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 32</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 33</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -230,7 +232,7 @@ function vHoje(){
   if(!colp('ht'))top.forEach(x=>{h+=`<div class="rw2" data-a="tdone" data-i="${x.id}">${ic('circle',20,'var(--text-muted)')}<span style="flex:1;min-width:0;font-size:13px">${esc(x.n)}</span>${tag(x.l)}${x.s?ic('star',15,AMB):''}</div>`});
   if(!colp('ht'))h+='</div>';
   if(!colp('ht')&&!top.length)h+='<p class="sm" style="margin:4px 0 0">Tudo feito por aqui.</p>';
-  const hn=live(D.notas).filter(n=>n.h).sort((a,b)=>(b.p||0)-(a.p||0)||(b.u||0)-(a.u||0));
+  const hn=notesSorted().filter(n=>n.h);
   h+=`</div><div class="cd2"><p style="font-size:14px;font-weight:500;margin:0 0 ${colp('hn')?0:8}px">${chev('hn')}${ic('note',16)} Notas (${hn.length})</p>`;
   if(!colp('hn')){
     if(!hn.length)h+='<p class="sm" style="margin:0">Nenhuma nota na página principal. Abra uma nota e use o botão "Hoje".</p>';
@@ -296,8 +298,8 @@ function vTar(){
   if(dn.length){h+=`<p class="sm" style="font-weight:500;margin:14px 0 2px">${chev('tc')}Concluídas (${dn.length})</p>`;if(!colp('tc')){dn.forEach(t=>{h+=`<div class="rw2"><span data-a="tdone" data-i="${t.id}" style="display:flex;cursor:pointer">${ic('circle-check',22,GRN)}</span>${S.tx===t.id?`<input class="f2" id="tedt" type="text" value="${esc(t.n)}" style="flex:1;margin:0!important" aria-label="Editar tarefa">`:`<span data-a="tdone" data-i="${t.id}" style="flex:1;font-size:14px;color:var(--text-secondary);text-decoration:line-through;cursor:pointer">${esc(t.n)}</span><span data-a="tedit" data-i="${t.id}" role="button" aria-label="Editar tarefa" title="Editar o texto" style="display:flex;cursor:pointer">${ic('pencil',17,'var(--text-muted)')}</span>`}</div>`});h+=`<div style="margin-top:10px">${bt('clr',null,'Limpar concluídas')}</div>`}}
   return h+'<p class="sm" style="font-size:11px;margin:12px 0 0">Tarefa nova entra como Geral. Clique na etiqueta para trocar. A estrela põe a tarefa no topo.</p></div>'}
 function nlist(){
-  const q=S.q.toLowerCase(),r=live(D.notas).filter(n=>!q||((n.t||'')+' '+(n.c||'')).toLowerCase().includes(q)).sort((a,b)=>(b.p||0)-(a.p||0)||(b.u||nowT())-(a.u||nowT()));
-  let h='';r.forEach(n=>{h+=`<div class="rw2" data-a="nopen" data-i="${n.id}" style="padding:10px 8px;border-radius:8px;${S.no===n.id?'background:var(--bg-accent)':''}"><span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.t||'Sem título')}</span>${n.h?`<span title="Aparece na página principal" style="display:flex;padding:2px">${ic('home',16,'var(--text-accent)')}</span>`:''}<span data-a="npin" data-i="${n.id}" style="display:flex;padding:2px" aria-label="Fixar no topo">${ic('pin',18,n.p?BLU:'var(--text-muted)')}</span></div>`});
+  const q=S.q.toLowerCase(),r=notesSorted().filter(n=>!q||((n.t||'')+' '+(n.c||'')).toLowerCase().includes(q));
+  let h='';r.forEach(n=>{h+=`<div class="rw2" data-tr="${n.id}" data-a="nopen" data-i="${n.id}" style="padding:10px 8px 10px 2px;border-radius:8px;${S.no===n.id?'background:var(--bg-accent)':''}"><span class="tgrip" data-k="n" data-i="${n.id}" title="Segure e arraste para mudar a ordem" aria-label="Mover nota">${ic('grip',18)}</span><span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.t||'Sem título')}</span>${n.h?`<span title="Aparece na página principal" style="display:flex;padding:2px">${ic('home',16,'var(--text-accent)')}</span>`:''}<span data-a="npin" data-i="${n.id}" style="display:flex;padding:2px" aria-label="Fixar no topo">${ic('pin',18,n.p?BLU:'var(--text-muted)')}</span></div>`});
   return r.length?h:'<p class="sm" style="margin:8px 0">Nenhuma nota encontrada.</p>'}
 function vNotas(){
   const n=S.no&&D.notas.find(x=>x.id===S.no&&!x.x);
@@ -411,6 +413,12 @@ function moveConta(id,tid,before){
   const l=live(D.contas).sort((a,b)=>(a.i||0)-(b.i||0)),it=l.find(x=>x.id===id);if(!it||id===tid)return;
   l.splice(l.indexOf(it),1);const t=l.findIndex(x=>x.id===tid);if(t<0)return;l.splice(t+(before?0:1),0,it);
   l.forEach((c,n)=>{if(c.i!==n){c.i=n;touch(c)}});FIT=false}
+function moveNote(id,tid,before){
+  const l=notesSorted(),it=l.find(x=>x.id===id),tg=l.find(x=>x.id===tid);if(!it||!tg||id===tid)return;
+  if((it.p||0)!==(tg.p||0)){it.p=tg.p||0;touch(it)}
+  l.splice(l.indexOf(it),1);const t=l.indexOf(tg);l.splice(t+(before?0:1),0,it);
+  l.sort((a,b)=>(b.p||0)-(a.p||0));
+  l.forEach((c,n)=>{if(c.i!==n*10){c.i=n*10;touch(c)}})}
 function moveTask(id,tid,before){
   const l=openT(),it=l.find(x=>x.id===id),tg=l.find(x=>x.id===tid);if(!it||!tg||id===tid)return;
   if((it.s||0)!==(tg.s||0)){it.s=tg.s||0;touch(it)}
@@ -511,7 +519,7 @@ const A={
   nhome:(el,v)=>{const n=find(D.notas,v);n.h=n.h?0:1;touch(n)},
   nhopen:(el,v)=>{dropEmpty();S.t='notas';ls('as_tab','notas');S.no=v;S.nd=0;S.te=null},
   nopen:(el,v)=>{dropEmpty();S.no=v;S.nd=0},
-  nnew:()=>{dropEmpty();const n={id:uid(),t:'',c:'',p:0};D.notas.push(n);S.no=n.id;S.nd=0},
+  nnew:()=>{dropEmpty();const n={id:uid(),t:'',c:'',p:0,i:Math.min(0,...live(D.notas).map(x=>nkey(x)))-10};D.notas.push(n);S.no=n.id;S.nd=0},
   nback:()=>{dropEmpty();S.no=null},
   npin:(el,v)=>{const n=find(D.notas,v);n.p=n.p?0:1;touch(n)},
   ndel:()=>{S.nd=1},ndelno:()=>{S.nd=0},
@@ -635,11 +643,12 @@ document.addEventListener('mousedown',e=>{
   const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);UI.w[k]=W[k];ls('as_ui',UI)};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});
 let DT=null;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tgrip')){e.stopPropagation();e.preventDefault()}},true);
 const clrDt=()=>document.querySelectorAll('[data-tr].dropt,[data-tr].dropb').forEach(t=>t.classList.remove('dropt','dropb'));
-document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.tgrip');if(!g)return;e.preventDefault();DT={id:g.dataset.i,t:null,top:true};try{g.setPointerCapture(e.pointerId)}catch(x){}document.body.classList.add('dragging')});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.tgrip');if(!g)return;e.preventDefault();DT={id:g.dataset.i,k:g.dataset.k||'t',t:null,top:true};try{g.setPointerCapture(e.pointerId)}catch(x){}document.body.classList.add('dragging')});
 document.addEventListener('pointermove',e=>{if(!DT)return;const el=document.elementFromPoint(e.clientX,e.clientY),r0=el&&el.closest('[data-tr]');clrDt();DT.t=null;
   if(r0&&r0.dataset.tr!==DT.id){const r=r0.getBoundingClientRect(),top=e.clientY<r.top+r.height/2;r0.classList.add(top?'dropt':'dropb');DT.t=r0.dataset.tr;DT.top=top}});
-const endDt=ok=>{if(!DT)return;const d=DT;DT=null;document.body.classList.remove('dragging');clrDt();if(ok&&d.t){moveTask(d.id,d.t,d.top);draw()}};
+const endDt=ok=>{if(!DT)return;const d=DT;DT=null;document.body.classList.remove('dragging');clrDt();if(ok&&d.t){(d.k==='n'?moveNote:moveTask)(d.id,d.t,d.top);draw()}};
 document.addEventListener('pointerup',()=>endDt(true));document.addEventListener('pointercancel',()=>endDt(false));
 let DR=null;
 const clrDrop=()=>document.querySelectorAll('tr.dropt,tr.dropb').forEach(t=>t.classList.remove('dropt','dropb'));
