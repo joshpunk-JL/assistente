@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 26</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 27</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -228,13 +228,17 @@ function vHoje(){
   if(o.length>8)h+=`<p class="sm" style="margin:6px 0 0">e mais ${o.length-8} tarefas</p>`;
   if(!top.length)h+='<p class="sm" style="margin:4px 0 0">Tudo feito por aqui.</p>';
   return h+'</div></div>'+LEG+'</div>'}
+function allDays(t0){let last=t0;
+  live(D.contas).forEach(c=>Object.keys(c.v).forEach(k=>{if(c.v[k]>0){const e=k+'-'+pad(dim(+k.slice(0,4),+k.slice(5,7)));if(e>last)last=e}}));
+  live(D.eventos).forEach(e=>{const x=(e.r&&e.r!=='none')?e.e:e.s;if(x&&x>last)last=x});
+  const n=Math.round((pd(last)-pd(t0))/864e5)+1;return Math.max(30,Math.min(730,n))}
 function vComp(){
   const F=[['e','Compromissos','var(--text-accent)'],['v','Pagamentos','var(--text-danger)'],['all','Todos','']],t0=today();
-  let h=`<div class="ctr"><div style="display:flex;align-items:flex-end;gap:28px;margin-bottom:12px;flex-wrap:wrap"><div><p class="h1">Compromissos</p><p class="sm" style="margin:2px 0 0">${FR==='mes'?MFl[+t0.slice(5,7)-1]+' de '+t0.slice(0,4):'Próximos '+FR+' dias'}</p></div><div class="sg">`;
+  let h=`<div class="ctr"><div style="display:flex;align-items:flex-end;gap:28px;margin-bottom:12px;flex-wrap:wrap"><div><p class="h1">Compromissos</p><p class="sm" style="margin:2px 0 0">${FR==='mes'?MFl[+t0.slice(5,7)-1]+' de '+t0.slice(0,4):FR==='all'?'Todos os próximos (até 2 anos)':'Próximos '+FR+' dias'}</p></div><div class="sg">`;
   F.forEach(f=>{h+=bt('flt',f[0],(f[2]?`<span class="dot" style="background:${f[2]};width:7px;height:7px"></span>`:'')+f[1],S.fm===f[0]?'sa':'')});
-  h+='</div></div><div class="sg" style="margin:0 0 12px;flex-wrap:wrap">'+[['mes','Mês atual'],[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[120,'120 dias'],[180,'180 dias']].map(r=>bt('fr',String(r[0]),r[1],String(FR)===String(r[0])?'sa':'sm3')).join('')+'</div><div class="lh"><span>Data</span><span>Hora</span><span>Descrição</span><span></span></div>';
+  h+='</div></div><div class="sg" style="margin:0 0 12px;flex-wrap:wrap">'+[['mes','Mês atual'],[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[120,'120 dias'],[180,'180 dias'],['all','Todos']].map(r=>bt('fr',String(r[0]),r[1],String(FR)===String(r[0])?'sa':'sm3')).join('')+'</div><div class="lh"><span>Data</span><span>Hora</span><span>Descrição</span><span></span></div>';
   let n=0;
-  const mi=FR==='mes',first=mi?t0.slice(0,8)+'01':t0,cnt=mi?dim(+t0.slice(0,4),+t0.slice(5,7)):+FR;
+  const mi=FR==='mes',first=mi?t0.slice(0,8)+'01':t0,cnt=mi?dim(+t0.slice(0,4),+t0.slice(5,7)):FR==='all'?allDays(t0):+FR;
   for(let i=0;i<cnt;i++){const d=addD(first,i),dt=pd(d);items(d,false).forEach(x=>{
     if(S.fm==='e'&&x.v)return;if(S.fm==='v'&&!x.v)return;n++;
     if(isPh()){const key=d+'-'+n,op=S.o===key;h+=`<div class="rw2" data-a="open" data-i="${key}" style="align-items:flex-start;gap:8px">${x.v?ic('wallet',15,RED):ic('clock',15,BLU)}<div style="flex:1;min-width:0"><div class="ln${op?' op':''}" style="${pst(x)}"><span style="color:var(--text-secondary)">${WS[dt.getDay()]}, ${dbr(d).slice(0,5)} – ${x.v?'pagar':(x.t||'dia todo')} – </span>${nmx(x)}</div>${op?`<div style="margin-top:6px">${bt('goto',d,'Abrir na agenda','sm3')}</div>`:''}</div>${vin(x)}${act(x)}</div>`;return}
@@ -469,7 +473,7 @@ const A={
   gopen:()=>{S.gm=1;S.g={k:'',v:'',par:0,n:12,mode:'tot',dia:0};S.gerr='';S.ok=''},
   gclose:()=>{S.gm=0},gcard:(el,v)=>{S.g.k=v;S.gerr=''},gpar:(el,v)=>{S.g.par=+v},gmode:(el,v)=>{S.g.mode=v},gdia:(el,v)=>{S.g.dia=+v},
   glan:()=>lancar(),gundo:()=>desfazer(),
-  flt:(el,v)=>{S.fm=v;S.o=''},fr:(el,v)=>{FR=v==='mes'?'mes':+v;ls('as_fr',FR)},open:(el,v)=>{S.o=S.o===v?'':v},fcol:()=>{S.fc=S.fc?0:1},
+  flt:(el,v)=>{S.fm=v;S.o=''},fr:(el,v)=>{FR=(v==='mes'||v==='all')?v:+v;ls('as_fr',FR)},open:(el,v)=>{S.o=S.o===v?'':v},fcol:()=>{S.fc=S.fc?0:1},
   ppay:(el,v)=>{const[d,id]=v.split('|'),c=find(D.contas,id);cyc(c,mk(d));touch(c)},
   edel:(el,v)=>{const e=find(D.eventos,v.split('|')[1]);if(e&&e.r&&e.r!=='none'){S.rd=v;S.rch='one';S.dc=''}else if(S.dc===v){delEv(v,'all')}else S.dc=v},
   rdsel:(el,v)=>{S.rch=v},rdno:()=>{S.rd=''},rdok:()=>{delEv(S.rd,S.rch)},
