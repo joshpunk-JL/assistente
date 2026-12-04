@@ -178,3 +178,14 @@ th.mo .mdel{position:absolute;left:5px;top:50%;transform:translateY(-50%);margin
 .cc.we{background:color-mix(in srgb,var(--text-primary) var(--t1,6%),var(--surface-2))}
 .cc.we.sel{background:var(--bg-accent)}
 .ch.we{background:color-mix(in srgb,var(--text-primary) var(--t1,6%),var(--surface-1))}
+.acr{display:flex;align-items:center;justify-content:center;gap:0}
+.grip{display:flex;align-items:center;justify-content:center;width:26px;height:30px;cursor:grab;color:var(--text-muted);touch-action:none}
+.grip:hover{color:var(--text-primary)}
+body.dragging{user-select:none;cursor:grabbing}
+tr.dropt td{box-shadow:inset 0 2px 0 var(--text-accent)}
+tr.dropb td{box-shadow:inset 0 -2px 0 var(--text-accent)}
+.ig{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ib{display:flex;align-items:center;justify-content:center;height:40px;border:.5px solid var(--border);border-radius:8px;cursor:pointer}
+.ib:hover{background:var(--surface-1)}
+.ib.on{outline:1.5px solid var(--border-accent);background:var(--bg-accent)}
+.sw.on{outline:2px solid var(--text-primary);outline-offset:1px}
