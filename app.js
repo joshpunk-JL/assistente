@@ -189,7 +189,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 27</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 28</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -236,7 +236,7 @@ function vComp(){
   const F=[['e','Compromissos','var(--text-accent)'],['v','Pagamentos','var(--text-danger)'],['all','Todos','']],t0=today();
   let h=`<div class="ctr"><div style="display:flex;align-items:flex-end;gap:28px;margin-bottom:12px;flex-wrap:wrap"><div><p class="h1">Compromissos</p><p class="sm" style="margin:2px 0 0">${FR==='mes'?MFl[+t0.slice(5,7)-1]+' de '+t0.slice(0,4):FR==='all'?'Todos os próximos (até 2 anos)':'Próximos '+FR+' dias'}</p></div><div class="sg">`;
   F.forEach(f=>{h+=bt('flt',f[0],(f[2]?`<span class="dot" style="background:${f[2]};width:7px;height:7px"></span>`:'')+f[1],S.fm===f[0]?'sa':'')});
-  h+='</div></div><div class="sg" style="margin:0 0 12px;flex-wrap:wrap">'+[['mes','Mês atual'],[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[120,'120 dias'],[180,'180 dias'],['all','Todos']].map(r=>bt('fr',String(r[0]),r[1],String(FR)===String(r[0])?'sa':'sm3')).join('')+'</div><div class="lh"><span>Data</span><span>Hora</span><span>Descrição</span><span></span></div>';
+  h+='</div></div><div class="sg" style="margin:0 0 12px;flex-wrap:wrap">'+bt('fr','mes','Mês atual',FR==='mes'?'sa':'')+`<select class="f2" id="frs" aria-label="Próximos dias" style="width:auto;min-width:150px;${typeof FR==='number'?'background:var(--bg-info,#dbe9fb);':''}"><option value=""${typeof FR==='number'?'':' selected'}>Próximos dias…</option>${Array.from({length:12},(_,i)=>(i+1)*15).map(n=>`<option value="${n}"${FR===n?' selected':''}>Próximos ${n} dias</option>`).join('')}</select>`+bt('fr','all','Todos',FR==='all'?'sa':'')+'</div><div class="lh"><span>Data</span><span>Hora</span><span>Descrição</span><span></span></div>';
   let n=0;
   const mi=FR==='mes',first=mi?t0.slice(0,8)+'01':t0,cnt=mi?dim(+t0.slice(0,4),+t0.slice(5,7)):FR==='all'?allDays(t0):+FR;
   for(let i=0;i<cnt;i++){const d=addD(first,i),dt=pd(d);items(d,false).forEach(x=>{
@@ -586,6 +586,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='nvd'){S.ed=e.target.value;return}
+  if(id==='frs'){if(e.target.value){FR=+e.target.value;ls('as_fr',FR);S.o='';draw()}return}
   if(id==='fxm'){S.pks=e.target.value;S.pkm='';return}
   if(id==='nvr'){S.nr=e.target.value;draw();return}
   if(id==='nvh'){S.nh=e.target.value;S.nerr='';if(S.nh==='')S.nm='00';draw();return}
