@@ -114,7 +114,6 @@ tr.hl td{background:var(--surface-1)}
 .in.en{font-size:14px!important;border-color:var(--border)!important}
 .in.r{text-align:right}
 .in.ds{font-size:12px!important;color:var(--text-secondary)!important;margin:0 2px!important;width:calc(100% - 4px)}
-.in.ed{border-color:color-mix(in srgb,var(--text-primary) 70%,transparent)!important}
 .cl2{display:flex;align-items:center;gap:2px;padding:0 4px}
 .ck{display:flex;cursor:pointer;flex:0 0 auto;padding:2px}
 .ck.gh{opacity:0;pointer-events:none}

@@ -193,7 +193,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 35</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 36</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -597,7 +597,7 @@ document.addEventListener('input',e=>{
   if(d.c){const[cid,k]=d.c.split('|'),c=find(D.contas,cid),n=pn(el.value);
     if(c.o[k]===undefined)c.o[k]=r2(c.v[k]||0);
     if(n)c.v[k]=n;else delete c.v[k];
-    el.classList.toggle('ed',isEd(c,k));el.classList.toggle('pg',!!c.p[k]&&n>0);el.classList.toggle('up',!c.p[k]&&n>0);touch(c);upd();return}
+    el.classList.toggle('pg',!!c.p[k]&&n>0);el.classList.toggle('up',!c.p[k]&&n>0);touch(c);upd();return}
   if(d.e){const m=ensureM(d.e);m.e=pn(el.value);m.u=nowT();dirty();upd();return}
   if(d.so){const m=ensureM(d.so),raw=el.value.trim();m.a=raw===''?null:pn(raw);m.u=nowT();dirty();upd();return}
   if(d.n){const c=find(D.contas,d.n);c.n=el.value;touch(c);return}
@@ -628,7 +628,7 @@ document.addEventListener('focusout',e=>{
   const el=e.target,d=el.dataset;if(!d)return;
   if(d.c){const[cid,k]=d.c.split('|'),c=find(D.contas,cid);el.value=c.v[k]?nf(c.v[k]):'';if(S.fsub==='plan'&&!isPh())growW(k)}
   if(d.e){const m=D.meses[d.e];el.value=m&&m.e?nf(m.e):'';growW(d.e)}
-  if(d.so){upd();const R=calc();el.value=nf(R[d.so].so);el.classList.toggle('ed',R[d.so].ov)}
+  if(d.so){upd();const R=calc();el.value=nf(R[d.so].so)}
   if(d.n)growW('c');
   if(d.d)growW('v');
   setTimeout(()=>{if(S.t==='fin'||S.t==='notas'){/* mantém */}},0)});
