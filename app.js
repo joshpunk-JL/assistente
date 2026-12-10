@@ -37,19 +37,19 @@ function newData(){
   const seedC=(S.cards||[]).map(c=>({...c,u:1}));
   const contas=(S.contas||[]).map((c,i)=>({id:c.id||'s'+i,n:c.n,d:c.d||'',c:c.c||null,card:c.card||'',v:c.v||{},o:{},p:c.p||{},i,u:1}));
   const meses={};for(const k in (S.meses||{}))meses[k]={e:S.meses[k].e||0,a:S.meses[k].a??null,u:1};
-  return {v:1,cards:seedC,meses,contas,eventos:[],tarefas:[],notas:[]};
+  return {v:1,cards:seedC,meses,contas,eventos:[],tarefas:[],notas:[],meds:[]};
 }
 let CFG=lg('as_cfg',{});           // {token, repo}  (só neste aparelho)
 let D=lg('as_data',null)||newData();
 let SHA=lg('as_sha',null),ETAG=null;
 const UI=lg('as_ui',{tone:6});
-function ensureShape(){for(const k of['cards','contas','eventos','tarefas','notas'])if(!Array.isArray(D[k]))D[k]=[];if(!D.meses)D.meses={}}
+function ensureShape(){for(const k of['cards','contas','eventos','tarefas','notas','meds'])if(!Array.isArray(D[k]))D[k]=[];if(!D.meses)D.meses={}}
 ensureShape();
 function mergeList(a=[],b=[]){const m=new Map();for(const it of a)m.set(it.id,it);
   for(const it of b){const o=m.get(it.id);if(!o||(it.u||0)>(o.u||0))m.set(it.id,it)}
   const cut=nowT()-30*864e5;return[...m.values()].filter(it=>!(it.x&&(it.u||0)<cut))}
 function mergeObj(a={},b={}){const r={...a};for(const k in b)if(!r[k]||(b[k].u||0)>(r[k].u||0))r[k]=b[k];return r}
-function mergeData(a,b){return{v:1,cards:mergeList(a.cards,b.cards),meses:mergeObj(a.meses,b.meses),contas:mergeList(a.contas,b.contas),eventos:mergeList(a.eventos,b.eventos),tarefas:mergeList(a.tarefas,b.tarefas),notas:mergeList(a.notas,b.notas)}}
+function mergeData(a,b){return{v:1,cards:mergeList(a.cards,b.cards),meses:mergeObj(a.meses,b.meses),contas:mergeList(a.contas,b.contas),eventos:mergeList(a.eventos,b.eventos),tarefas:mergeList(a.tarefas,b.tarefas),notas:mergeList(a.notas,b.notas),meds:mergeList(a.meds,b.meds)}}
 function persist(){ls('as_data',D)}
 function touch(it){it.u=nowT();dirty();return it}
 function dirty(){persist();ls('as_dirty',1);if(CFG.token)clearTimeout(dirty.t),dirty.t=setTimeout(push,700);setSt()}
@@ -148,7 +148,7 @@ const WS=['dom','seg','ter','qua','qui','sex','sáb'];
 const WF=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const WH=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const MFl=MESL.map(x=>x.toLowerCase());
-const TB=[['hoje','home','Hoje'],['comp','list-details','Compromissos'],['agenda','calendar','Agenda'],['tar','checkbox','Tarefas'],['notas','note','Notas'],['fin','wallet','Finanças']];
+const TB=[['hoje','home','Hoje'],['comp','list-details','Compromissos'],['agenda','calendar','Agenda'],['tar','checkbox','Tarefas'],['med','pill','Medicações'],['notas','note','Notas'],['fin','wallet','Finanças']];
 const TG={'Trabalho':['var(--bg-accent)','var(--text-accent)'],'Casa':['var(--bg-success)','var(--text-success)'],'Finanças':['var(--bg-warning)','var(--text-warning)'],'Compras':['var(--bg-pro)','var(--text-pro)'],'Saúde':['var(--bg-danger)','var(--text-danger)'],'Geral':['var(--surface-1)','var(--text-secondary)']};
 const TL=['Geral','Casa','Finanças','Compras','Saúde','Trabalho'];
 const RED='var(--text-danger)',BLU='var(--text-accent)',AMB='var(--text-warning)',GRN='var(--text-success)';
@@ -196,8 +196,9 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 39</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 40</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
+  <p class="sm" style="margin:0 0 6px">Notificações de medicação neste aparelho</p><div class="sg" style="margin-bottom:6px">${lg('as_ntf_on',0)===1&&typeof Notification!=='undefined'&&Notification.permission==='granted'?bt('ntfoff',null,'Ligadas (desligar)','sa'):bt('ntfon',null,'Ligar notificações')}</div><p class="sm" style="margin:0 0 14px;font-size:11px">Avisam no horário da dose enquanto o app estiver aberto ou em segundo plano. Com o app totalmente fechado o aviso aparece ao abrir.</p>
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
 function gpHtml(){
@@ -230,7 +231,7 @@ function vHoje(){
   if(!colp('hc')&&!it.length)h+=`<p class="sm" style="margin:0">Nada marcado ${S.hd===0?'para hoje':'neste dia'}.</p>`;
   if(!colp('hc'))it.forEach(x=>{h+=`<div class="rw2" style="cursor:default"><span class="sm" style="width:48px">${x.v?'pagar':(x.t||'dia todo')}</span><span style="flex:1;min-width:0;font-size:13px;${pst(x)}">${nmx(x)}</span>${x.v?ic('wallet',16,RED):''}${vin(x)}${act(x)}</div>`});
   const o=openT(),top=o;
-  h+=`</div><div class="cd2"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:14px;font-weight:500">${chev('ht')}${ic('checkbox',16)} Tarefas (${o.length})</span></div>`;
+  h+='</div>'+medHoje()+`<div class="cd2"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:14px;font-weight:500">${chev('ht')}${ic('checkbox',16)} Tarefas (${o.length})</span></div>`;
   if(!colp('ht')){h+='<div class="tlist">'}
   if(!colp('ht'))top.forEach(x=>{h+=`<div class="rw2" data-a="tdone" data-i="${x.id}">${ic('circle',20,'var(--text-muted)')}<span style="flex:1;min-width:0;font-size:13px">${esc(x.n)}</span>${tag(x.l)}${x.s?ic('star',15,AMB):''}</div>`});
   if(!colp('ht'))h+='</div>';
@@ -389,7 +390,59 @@ function vFin(){
   let h=`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div><p class="h1">Finanças</p><p class="sm dk" style="margin:2px 0 0">Edite qualquer valor, mesmo de conta já paga: o saldo recalcula e os outros aparelhos recebem a mudança.</p></div><div class="mini">Saldo total de ${mlab(mk(today()))}: <b style="font-weight:500" id="phs">${r?rs(r.sd):''}</b></div></div>`;
   h+=`<div class="sg" style="margin-bottom:12px">${bt('fsub','plan',isPh()?'Mês':'Planilha',S.fsub==='plan'?'sa':'')}${bt('fsub','cart','Cartões',S.fsub==='cart'?'sa':'')}</div>`;
   return h+(S.fsub==='plan'?(isPh()?vPhone():vPlan()):vCart())}
-const VIEWS={hoje:vHoje,comp:vComp,agenda:vAgenda,tar:vTar,notas:vNotas,fin:vFin};
+/* ===== Medicações ===== */
+const MR={d:'Diário',w:'Semanal',q:'Quinzenal',m:'Mensal'};
+const dmy=s=>{const[a,b,c]=s.split('-');return c+'/'+b};
+function lastOcc(m,t){const s=m.s||t;if(t<s)return null;
+  if(m.r==='m'){const sd=+s.slice(8),y=+t.slice(0,4),mo=+t.slice(5,7);
+    let d=Math.min(sd,dim(y,mo)),c=y+'-'+pad(mo)+'-'+pad(d);
+    if(c>t){const py=mo===1?y-1:y,pm=mo===1?12:mo-1;d=Math.min(sd,dim(py,pm));c=py+'-'+pad(pm)+'-'+pad(d)}
+    return c<s?s:c}
+  const n=m.r==='w'?7:m.r==='q'?14:1,diff=Math.round((pd(t)-pd(s))/864e5);
+  return addD(s,Math.floor(diff/n)*n)}
+function nextOcc(m,t){const l=lastOcc(m,t);if(!l)return m.s;if(m.r==='d')return addD(t,1);
+  if(m.r==='m'){const sd=+(m.s||t).slice(8);let y=+l.slice(0,4),mo=+l.slice(5,7)+1;if(mo>12){mo=1;y++}return y+'-'+pad(mo)+'-'+pad(Math.min(sd,dim(y,mo)))}
+  return addD(l,m.r==='w'?7:14)}
+function medList(){const t=today();
+  return live(D.meds).map(m=>{const due=lastOcc(m,t);return{m,due,taken:!!(due&&(m.g||{})[due]),late:!!due&&due<t,next:nextOcc(m,t)}})
+   .sort((a,b)=>(a.m.h||'')<(b.m.h||'')?-1:(a.m.h||'')>(b.m.h||'')?1:String(a.m.n).localeCompare(String(b.m.n)))}
+const medRow=(x,cp)=>{const m=x.m,ok=x.taken;
+  return `<div class="rw2" style="cursor:default" data-tr="${m.id}"><span data-a="msdose" data-i="${m.id}" role="button" aria-label="${ok?'Desmarcar dose':'Marcar dose como tomada'}" style="display:flex;cursor:pointer;padding:4px">${ok?ic('circle-check',24,GRN):ic('circle',24,'var(--text-muted)')}</span><div style="flex:1;min-width:0"><div style="font-size:14px;${ok?'color:var(--text-secondary);text-decoration:line-through':''}">${esc(m.n)}</div><div class="sm" style="font-size:12px">${m.h||'--:--'} · ${MR[m.r]||'Diário'}${!ok&&x.late?` · <span style="color:var(--text-danger)">atrasada, era ${dmy(x.due)}</span>`:''}${ok&&m.r!=='d'?` · próxima ${dmy(x.next)}`:''}</div></div>${cp?'':S.msd===m.id?`<span class="mb" data-a="msdelok" data-i="${m.id}" role="button">Excluir</span><span class="mb" data-a="msdelno" role="button">Não</span>`:`<span data-a="msedit" data-i="${m.id}" role="button" aria-label="Editar" title="Editar" style="display:flex;cursor:pointer;padding:6px">${ic('pencil',17,'var(--text-muted)')}</span><span data-a="msdel" data-i="${m.id}" role="button" aria-label="Excluir" title="Excluir" style="display:flex;cursor:pointer;padding:6px">${ic('trash',17,'var(--text-muted)')}</span>`}</div>`};
+function vMed(){
+  const f=S.mf,ed=!!S.ms,L=medList(),pend=L.filter(x=>!x.taken&&x.due),done=L.filter(x=>x.taken),fut=L.filter(x=>!x.due);
+  const hh=Array.from({length:24},(_,i)=>pad(i)),mm=Array.from({length:12},(_,i)=>pad(i*5));
+  const sel=(id,arr,v,lab)=>`<select class="f2" id="${id}" aria-label="${lab}" style="width:auto;min-width:64px">${arr.map(o=>{const k=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${k}"${String(k)===String(v)?' selected':''}>${l}</option>`}).join('')}</select>`;
+  let h=`<div class="ctr"><p class="h1" style="margin-bottom:10px">Medicações</p><div class="cd2" style="margin-bottom:14px"><p style="font-size:13px;font-weight:500;margin:0 0 8px">${ed?'Editar medicação':'Nova medicação'}</p><input class="f2" id="msn" type="text" placeholder="Nome e dose, ex.: Losartana 50 mg" value="${esc(f.n)}" style="margin-bottom:8px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="sm" style="font-size:12px">Horário</span>${sel('msh',hh,f.h,'Hora')}<span>:</span>${sel('msm',mm,f.m,'Minutos')}${sel('msp',[['d','Diário'],['w','Semanal'],['q','Quinzenal'],['m','Mensal']],f.r,'Repetição')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm" style="font-size:12px">Primeira dose em</span><input class="f2" id="mss" type="date" value="${esc(f.s)}" style="width:auto;min-width:150px"><span style="flex:1"></span>${ed?bt('mscancel',null,'Cancelar'):''}${bt('mssave',null,ed?'Salvar':'Adicionar','sa','plus')}</div><p style="font-size:12px;color:var(--text-danger);margin:6px 0 0">${S.err}</p></div>`;
+  h+=`<p class="sm" style="font-weight:500;margin:0 0 2px">${chev('mp')}A tomar (${pend.length})</p>`;
+  if(!colp('mp')){if(!pend.length)h+='<p class="sm" style="margin:6px 0 12px">Nenhuma dose pendente.</p>';pend.forEach(x=>{h+=medRow(x)})}
+  if(done.length){h+=`<p class="sm" style="font-weight:500;margin:14px 0 2px">${chev('mt')}Tomadas (${done.length})</p>`;if(!colp('mt'))done.forEach(x=>{h+=medRow(x)})}
+  if(fut.length){h+=`<p class="sm" style="font-weight:500;margin:14px 0 2px">Ainda não começaram (${fut.length})</p>`;fut.forEach(x=>{h+=`<div class="rw2" style="cursor:default"><div style="flex:1"><div style="font-size:14px">${esc(x.m.n)}</div><div class="sm" style="font-size:12px">${x.m.h} · ${MR[x.m.r]} · começa ${dmy(x.m.s)}</div></div><span data-a="msedit" data-i="${x.m.id}" role="button" style="display:flex;cursor:pointer;padding:6px">${ic('pencil',17,'var(--text-muted)')}</span><span data-a="msdel" data-i="${x.m.id}" role="button" style="display:flex;cursor:pointer;padding:6px">${ic('trash',17,'var(--text-muted)')}</span></div>`})}
+  return h+'</div>'}
+function medHoje(){const L=medList().filter(x=>x.due);if(!live(D.meds).length)return '';
+  const pend=L.filter(x=>!x.taken);
+  let h=`<div class="cd2"><p style="font-size:14px;font-weight:500;margin:0 0 ${colp('hm')?0:8}px">${chev('hm')}${ic('pill',16)} Medicações (${pend.length} a tomar)</p>`;
+  if(!colp('hm')){if(!L.length)h+='<p class="sm" style="margin:0">Nada para hoje.</p>';L.forEach(x=>{h+=medRow(x,1)})}
+  return h+'</div>'}
+function medSave(){const f=S.mf,n=(f.n||'').trim();if(!n){S.err='Digite o nome e a dose da medicação';return}S.err='';
+  const o={n,h:f.h+':'+f.m,r:f.r,s:f.s||today()};
+  if(S.ms){const m=find(D.meds,S.ms);if(m){Object.assign(m,o);touch(m)}}
+  else{D.meds.push({id:uid(),...o,g:{}});touch(D.meds[D.meds.length-1])}
+  S.ms=null;S.mf={n:'',h:'08',m:'00',r:'d',s:today()}}
+/* notificações (só enquanto o app está aberto ou em segundo plano) */
+function medNotify(){if(lg('as_ntf_on',0)!==1||typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());let sent=lg('as_ntf',{});let ch=0;
+  medList().forEach(x=>{if(!x.due||x.taken||x.due!==t||(x.m.h||'99')>hm)return;const k=x.m.id+'|'+x.due;if(sent[k])return;sent[k]=1;ch=1;
+    const o={body:x.m.h+' · '+(MR[x.m.r]||''),tag:k,icon:'icons/icon-192.png',data:{url:'./'}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification('Hora do remédio: '+x.m.n,o)).catch(()=>{try{new Notification('Hora do remédio: '+x.m.n,o)}catch(e){}});
+    else{try{new Notification('Hora do remédio: '+x.m.n,o)}catch(e){}}});
+  if(ch){const keep={};Object.keys(sent).forEach(k=>{if(k.split('|')[1]>=addD(t,-7))keep[k]=1});ls('as_ntf',keep)}}
+setInterval(()=>{try{medNotify()}catch(e){}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{medNotify()}catch(e){}}});
+document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(!id||id.slice(0,2)!=='ms')return;const k={msn:'n',msh:'h',msm:'m',msp:'r',mss:'s'}[id];if(k){S.mf[k]=e.target.value;}});
+
+const VIEWS={hoje:vHoje,comp:vComp,agenda:vAgenda,tar:vTar,med:vMed,notas:vNotas,fin:vFin};
 function mConta(id){const c=id&&D.contas.find(x=>x.id===id);
   S.set=0;$('#ov').innerHTML=`<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${c?'Editar conta':'Nova conta'}</p><form data-form="conta"><input type="hidden" name="id" value="${c?c.id:''}"><label class="fl"><small>Nome</small><input class="f2" type="text" name="n" required value="${esc(c?c.n:'')}"></label><label class="fl"><small>Dia do vencimento (1 a 31)</small><input class="f2" type="text" name="d" value="${esc(c?c.d||'':'')}"></label>${c?`<div style="margin-top:10px">${bt('pk',c.id,'Ícone, cor e valor fixo','','pencil')}</div>`:''}<div class="sg" style="justify-content:flex-end;margin-top:12px">${c?bt('conta-del',c.id,'Excluir','dg','trash','style="margin-right:auto"'):''}${bt('setclose',null,'Cancelar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -511,6 +564,14 @@ const A={
   eedit:(el,v)=>{const[d,id]=v.split('|'),e=find(D.eventos,id);if(!e)return;resetForm();S.t='agenda';ls('as_tab','agenda');S.sel=d;S.ref=d;S.ne=1;S.ee=id;S.ed=e.s;S.nh=e.h?String(+e.h.slice(0,2)):'';S.nm=e.h?e.h.slice(3):'00';S.nn=e.t;S.nr=e.r||'none';S.nu=e.e?dbr(e.e):'';S.dc='';scrollTo(0,0)},
   enew:()=>{resetForm();S.ne=1},ecancel:()=>{resetForm()},esave:()=>{saveEv()},
   tl:(el,v)=>{S.tl=v;S.te=null},
+  msdose:(el,v)=>{const m=find(D.meds,v),due=lastOcc(m,today());if(!due)return;m.g=m.g||{};m.g[due]=m.g[due]?0:1;const cut=addD(today(),-90);Object.keys(m.g).forEach(k=>{if(k<cut)delete m.g[k]});touch(m)},
+  msedit:(el,v)=>{const m=find(D.meds,v);S.ms=v;S.mf={n:m.n,h:(m.h||'08:00').slice(0,2),m:(m.h||'08:00').slice(3,5),r:m.r||'d',s:m.s||today()};S.err=''},
+  mscancel:()=>{S.ms=null;S.err='';S.mf={n:'',h:'08',m:'00',r:'d',s:today()}},
+  mssave:()=>medSave(),
+  msdel:(el,v)=>{S.msd=v},msdelno:()=>{S.msd=null},
+  msdelok:(el,v)=>{const m=find(D.meds,v);m.x=1;touch(m);S.msd=null;if(S.ms===v)A.mscancel()},
+  ntfon:async()=>{if(typeof Notification==='undefined'){alert('Este navegador não suporta notificações.');return}const p=await Notification.requestPermission();ls('as_ntf_on',p==='granted'?1:0);return},
+  ntfoff:()=>{ls('as_ntf_on',0)},
   tdone:(el,v)=>{const t=find(D.tarefas,v);t.d=t.d?0:1;S.te=null;touch(t)},
   tstar:(el,v)=>{const t=find(D.tarefas,v);t.s=t.s?0:1;touch(t)},
   tagopen:(el,v)=>{S.te=S.te===v?null:v},
@@ -647,6 +708,7 @@ document.addEventListener('mousedown',e=>{
   const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);UI.w[k]=W[k];ls('as_ui',UI)};
   document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});
 let DT=null;
+S.mf={n:'',h:'08',m:'00',r:'d',s:today()};S.ms=null;S.msd=null;
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.tgrip')){e.stopPropagation();e.preventDefault()}},true);
 const clrDt=()=>document.querySelectorAll('[data-tr].dropt,[data-tr].dropb').forEach(t=>t.classList.remove('dropt','dropb'));
 document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.tgrip');if(!g)return;e.preventDefault();DT={id:g.dataset.i,k:g.dataset.k||'t',t:null,top:true};try{g.setPointerCapture(e.pointerId)}catch(x){}document.body.classList.add('dragging')});
