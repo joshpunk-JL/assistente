@@ -119,7 +119,7 @@ const rowCol=c=>c.c||(cardOf(c)?ccol(cardOf(c)):null);
 function ensureM(k){let m=D.meses[k];if(!m||m.x){m=D.meses[k]={e:0,a:null,u:nowT()}}return m}
 function rangeM(){const ks=new Set(Object.keys(D.meses).filter(k=>!D.meses[k].x));live(D.contas).forEach(c=>{for(const k in c.v)ks.add(k)});if(!ks.size)ks.add(mk(today()));const a=[...ks].sort();const r=[];let k=a[0];while(k<=a[a.length-1]){r.push(k);k=addM(k,1)}return r}
 function calc(){const R={};let prev=0;for(const k of rangeM()){const m=D.meses[k]||{};const e=m.e||0;const ov=m.a!=null;const so=ov?m.a:prev;
-  let d=0,pg=0,pf=0;for(const c of live(D.contas)){const v=c.v[k]||0;if(c.p[k]===2){pf+=v;continue}d+=v;if(c.p[k])pg+=v}const sd=r2(so+e-d);R[k]={e,so,ov,d:r2(d),pg:r2(pg),pf:r2(pf),sd};prev=sd}return R}
+  let d=0,pg=0,pf=0;for(const c of live(D.contas)){const v=c.v[k]||0;if(c.p[k]===2||(c.p[k]===1&&c.pm&&c.pm[k])){pf+=v;continue}d+=v;if(c.p[k])pg+=v}const sd=r2(so+e-d);R[k]={e,so,ov,d:r2(d),pg:r2(pg),pf:r2(pf),sd};prev=sd}return R}
 function dueDay(c){const cd=cardOf(c);if(cd)return cd.due;const m=/dia\s*(\d{1,2})/i.exec(c.d||'')||/^\s*(\d{1,2})\s*$/.exec(c.d||'');return m?+m[1]:null}
 function occurs(ev,d){
   if(ev.x||d<ev.s)return false;if(ev.e&&d>ev.e)return false;if((ev.ex||[]).includes(d))return false;
@@ -178,7 +178,7 @@ const openT=()=>live(D.tarefas).filter(t=>!t.d).sort((a,b)=>(b.s||0)-(a.s||0)||(
 const pdate=()=>S.g.dia?addD(today(),-1):today();
 
 const vin=x=>x.v?`<input class="f2 pv" type="text" inputmode="decimal" data-c="${x.id}|${mk(x.dk)}" value="${nf(x.amt)}" aria-label="Valor da conta" title="Alterar o valor muda também a planilha de Finanças">`:'';
-const LEG='<p class="sm" style="font-size:11px;margin:10px 0 0">Check dos pagamentos: 1º clique <b style="font-weight:500;color:var(--text-success)">verde</b> = pago desta conta (desconta do saldo); 2º clique <b style="font-weight:500;color:var(--text-accent)">azul</b> = pago de outra conta (não desconta); 3º clique volta para a pagar. O valor pode ser alterado aqui e muda também em Finanças.</p>';
+const LEG='<p class="sm" style="font-size:11px;margin:10px 0 0">Check dos pagamentos: 1º clique <b style="font-weight:500;color:var(--text-success)">verde</b> = pago desta conta (desconta do saldo; se a conta tem cartão, entra na fatura do mês seguinte); 2º clique <b style="font-weight:500;color:var(--text-accent)">azul</b> = pago de outra conta (não desconta); 3º clique volta para a pagar. O valor pode ser alterado aqui e muda também em Finanças.</p>';
 const pst=x=>x.paid?'color:var(--text-secondary);text-decoration:line-through;':'';
 function act(x){
   if(x.v){const key=x.dk+'|'+x.id;return `<span data-a="ppay" data-i="${key}" role="button" aria-label="Alternar: a pagar, pago desta conta, pago de outra conta" style="display:flex;cursor:pointer;padding:2px">${ic(x.paid?'circle-check':'circle',24,x.paid?(x.st===2?BLU:GRN):RED)}</span>`}
@@ -197,7 +197,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 42</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 43</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <p class="sm" style="margin:0 0 6px">Notificações de medicação neste aparelho</p><div class="sg" style="margin-bottom:6px">${lg('as_ntf_on',0)===1&&typeof Notification!=='undefined'&&Notification.permission==='granted'?bt('ntfoff',null,'Ligadas (desligar)','sa'):bt('ntfon',null,'Ligar notificações')}</div><p class="sm" style="margin:0 0 14px;font-size:11px">Avisam no horário da dose enquanto o app estiver aberto ou em segundo plano. Com o app totalmente fechado o aviso aparece ao abrir.</p>
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
@@ -321,6 +321,7 @@ function mw(txt,size,weight){const s=$('#msr'),ref=document.querySelector('.in.r
 function fitW(k){
   const cs=live(D.contas),R=calc(),cw=mw('0',13);let w=0;
   if(k==='t')return 86;
+  if(k==='k')return 46;
   if(k==='c'){cs.forEach(c=>{w=Math.max(w,mw(c.n,13))});return Math.max(170,Math.min(380,Math.ceil(w+22+4+8+18)))}
   if(k==='v'){cs.forEach(c=>{w=Math.max(w,mw(dueTxt(c),12))});return Math.max(84,Math.ceil(w+2*cw+22))}
   let wi=0;cs.forEach(c=>{wi=Math.max(wi,mw(nf(c.v[k]||0),13,500))});const r=R[k]||{e:0,so:0,d:0,sd:0};
@@ -329,11 +330,21 @@ function fitW(k){
   return Math.max(124,Math.ceil(Math.max(n1,n2,n3)))}
 function fitAll(){colKeys().forEach(k=>{W[k]=UI.w[k]||fitW(k)});applyW()}
 function growW(k){if(UI.w[k])return;const w=fitW(k);if(w>(W[k]||0)){W[k]=w;applyW()}}
-const colKeys=()=>['t','c','v',...rangeM()];
+const colKeys=()=>['t','c','k','v',...rangeM()];
 function applyW(){const cols=document.querySelectorAll('#tbl col'),ks=colKeys();let t=0;ks.forEach((k,i)=>{const w=W[k]||124;if(cols[i])cols[i].style.width=w+'px';t+=w});
-  const tb=$('#tbl');if(!tb)return;tb.style.width=t+'px';tb.style.setProperty('--l1',(W.t||86)+'px');tb.style.setProperty('--l2',((W.t||86)+(W.c||200))+'px')}
+  const tb=$('#tbl');if(!tb)return;tb.style.width=t+'px';tb.style.setProperty('--l1',(W.t||86)+'px');tb.style.setProperty('--l2',((W.t||86)+(W.c||200))+'px');tb.style.setProperty('--l3',((W.t||86)+(W.c||200)+(W.k||46))+'px')}
 const rsz=k=>`<div class="rs" data-k="${k}" title="Arraste para ajustar. Clique duas vezes para ajustar ao conteúdo."></div>`;
 const dueTxt=c=>{const d=dueDay(c);return d?pad(d):''};
+const cardOfPC=c=>c.pc?D.cards.find(x=>x.id===c.pc&&!x.x):null;
+function bumpCard(card,k,dv){const row=cardRow(card);row.v[k]=r2((row.v[k]||0)+dv);if(row.v[k]<=0)delete row.v[k];if(row.o[k]!==undefined){row.o[k]=r2(row.o[k]+dv);if(row.o[k]<=0)delete row.o[k]}touch(row)}
+function syncPC(c,k){c.pm=c.pm||{};const old=c.pm[k],card=cardOfPC(c),want=(card&&c.p[k]===1)?r2(c.v[k]||0):0;
+  if(!old&&!want)return;if(old&&card&&old[0]===card.id&&old[1]===want)return;
+  const nk=addM(k,1);
+  if(old){const oc=D.cards.find(x=>x.id===old[0]);if(oc)bumpCard(oc,nk,-old[1]);delete c.pm[k]}
+  if(want){bumpCard(card,nk,want);c.pm[k]=[card.id,want]}
+  touch(c);syncDom()}
+function syncDom(){document.querySelectorAll('input[data-c]').forEach(i=>{if(i===document.activeElement)return;const[cid,k]=i.dataset.c.split('|'),c=D.contas.find(x=>x.id===cid);if(!c)return;const v=c.v[k]||0,t=v?nf(v):'';if(i.value!==t)i.value=t})}
+function unwindPC(c){Object.keys(c.pm||{}).forEach(k=>{delete c.p[k];syncPC(c,k)})}
 const pk=(c,k)=>c.p[k]===2?BLU:c.p[k]?GRN:RED;
 const cyc=(c,k)=>{const p=c.p[k];if(!p)c.p[k]=1;else if(p===1)c.p[k]=2;else delete c.p[k]};
 function upd(){const R=calc();
@@ -345,23 +356,24 @@ function upd(){const R=calc();
 function vPlan(){
   const R=calc(),M=rangeM(),cur=mk(today()),cs=orderC();
   let h=`<div class="tc"><span>Tom de cinza das linhas de conta</span><input type="range" min="0" max="24" step="1" value="${UI.tone}" data-t="1" aria-label="Tom de cinza das linhas"><span id="tv" style="min-width:30px">${UI.tone}%</span>${bt('trst',null,'Padrão','sm3')}</div>`;
-  h+='<div class="mx" id="mx"><table id="tbl"><colgroup>'+colKeys().map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="stk c0">'+origBtn()+'</th><th class="l stk c1">Conta'+sarr('n')+rsz('c')+'</th><th class="l stk c2">Venc.'+sarr('v')+rsz('v')+'</th>';
+  h+='<div class="mx" id="mx"><table id="tbl"><colgroup>'+colKeys().map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="stk c0">'+origBtn()+'</th><th class="l stk c1">Conta'+sarr('n')+rsz('c')+'</th><th class="stk kc" title="Cartão de crédito em que a conta cai todo mês">'+ic('ic-cartao',15,'var(--text-muted)')+'</th><th class="l stk c2">Venc.'+sarr('v')+rsz('v')+'</th>';
   M.forEach(k=>{h+=`<th class="mo${k===cur?' cur':''}">${mlab(k)}${k===cur?' · atual':''}<span class="mdel" data-a="mdel" data-i="${k}" role="button" aria-label="Excluir mês" title="Excluir este mês">${ic('trash',13)}</span>${rsz(k)}</th>`});
-  h+='</tr></thead><tbody><tr class="hl"><td colspan="3" class="l lab stk cs" style="font-size:12px;background:var(--surface-1)">Saldo remanescente</td>';
+  h+='</tr></thead><tbody><tr class="hl"><td colspan="4" class="l lab stk cs" style="font-size:12px;background:var(--surface-1)">Saldo remanescente</td>';
   M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r" style="font-size:12px!important" data-so="${k}" value="${nf(R[k].so)}" inputmode="decimal" aria-label="Saldo remanescente" title="${R[k].ov?'Valor digitado por você. Apague para voltar ao cálculo automático (saldo total do mês anterior).':'Calculado: saldo total do mês anterior. Digite para ajustar.'}"><span class="ck${R[k].ov?'':' gh'}" title="Valor digitado por você">${ic('pencil',15,'var(--text-secondary)')}</span></div></td>`});
-  h+='</tr><tr class="hl"><td colspan="3" class="l lab stk cs" style="font-weight:500;font-size:14px;background:var(--surface-1)">+ Entrada do mês</td>';
+  h+='</tr><tr class="hl"><td colspan="4" class="l lab stk cs" style="font-weight:500;font-size:14px;background:var(--surface-1)">+ Entrada do mês</td>';
   M.forEach(k=>{h+=`<td><div class="cl2"><input class="in r en" data-e="${k}" value="${R[k].e?nf(R[k].e):''}" placeholder="0,00" inputmode="decimal" aria-label="Entrada do mês"><span class="ck gh">${ic('circle',18)}</span></div></td>`});
   h+='</tr>';
   cs.forEach(c=>{const conf=S.dd===c.id,col=rowCol(c),cd=cardOf(c);
     h+=`<tr class="${conf?'dl':'ac2'}" data-r="${c.id}"><td class="ac stk c0"><div class="acr"><div class="grip" data-i="${c.id}" title="Arraste para mover a linha" aria-label="Mover linha">${ic('grip',16)}</div><span class="cfgb" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${ic('settings',16)}</span><div class="tr" data-a="del" data-i="${c.id}" role="button" aria-label="Excluir conta">${ic('trash',16)}</div></div></td>`;
     if(conf)h+=`<td class="l stk c1"><div class="cn" style="gap:6px;padding:0 8px"><span style="font-size:12px;color:var(--text-danger);flex:1">Excluir esta conta?</span><span class="mb" data-a="delok" data-i="${c.id}" role="button">Sim</span><span class="mb" data-a="delno" role="button">Não</span></div></td>`;
     else h+=`<td class="l stk c1"><div class="cn"><span class="dw" data-a="pk" data-i="${c.id}" role="button" aria-label="Ícone, cor e valor fixo" title="Ícone, cor e valor fixo">${iconDot(c,col,17)}</span><input class="in" data-n="${c.id}" value="${esc(c.n)}" aria-label="Nome da conta"></div></td>`;
+    h+=`<td class="stk kc">${pcChip(c)}</td>`;
     h+=`<td class="l stk c2"><div class="vcell${dueDay(c)?'':' none'}" data-a="vp" data-i="${c.id}" role="button" aria-label="Dia do vencimento" title="Escolher o dia do vencimento">${dueDay(c)?pad(dueDay(c)):'--'}</div></td>`;
     M.forEach(k=>{const v=c.v[k]||0,pg=!!c.p[k];h+=`<td><div class="cl2"><input class="in r ${pg?'pg':'up'}" data-c="${c.id}|${k}" value="${v?nf(v):''}" placeholder="0,00" inputmode="decimal" aria-label="Valor"><span class="ck" data-a="pd" data-i="${c.id}|${k}" role="button" aria-label="Alternar: a pagar, pago desta conta, pago de outra conta" title="Clique: a pagar → pago desta conta (verde) → pago de outra conta (azul, não desconta)">${ic(pg?'circle-check':'circle',18,pk(c,k))}</span></div></td>`});
     h+='</tr>'});
-  h+='</tbody><tfoot class="ft"><tr><td colspan="3" class="l lab stk cs" style="background:var(--surface-1)">− Despesas do mês</td>';
+  h+='</tbody><tfoot class="ft"><tr><td colspan="4" class="l lab stk cs" style="background:var(--surface-1)">− Despesas do mês</td>';
   M.forEach(k=>{h+=`<td class="num" id="ds${k}" style="color:var(--text-danger)"></td>`});
-  h+='</tr><tr><td colspan="3" class="l lab stk cs" style="font-weight:500;background:var(--surface-1)">= Saldo total</td>';
+  h+='</tr><tr><td colspan="4" class="l lab stk cs" style="font-weight:500;background:var(--surface-1)">= Saldo total</td>';
   M.forEach(k=>{h+=`<td class="num sd" id="sd${k}"></td>`});
   h+='</tr><tr><td colspan="3" class="l lab sm stk cs" style="background:var(--surface-1)">Pago e a pagar</td>';
   M.forEach(k=>{h+=`<td class="pgl" id="pg${k}"></td>`});
@@ -375,7 +387,7 @@ function vPhone(){
     h+=`<div class="cd2" style="padding:8px 12px"><div class="cl"><span>Saldo remanescente${r.ov?' <small style="color:var(--text-warning)">(ajustado)</small>':''}</span><input class="in r" style="width:110px" type="text" inputmode="decimal" data-so="${k}" value="${nf(r.so)}"></div><div class="cl" style="border-top:1px solid var(--box-soft)"><span>+ Entrada do mês</span><input class="in r" style="width:110px" type="text" inputmode="decimal" data-e="${k}" value="${r.e?nf(r.e):''}" placeholder="0,00"></div><div class="cl" style="border-top:1px solid var(--box-soft)"><span>− Despesas do mês</span><span style="color:var(--text-danger)">${rs(r.d)}</span></div><div class="cl" style="border-top:.5px solid var(--border-strong);font-weight:500"><span>= Saldo total</span><span style="color:${r.sd<0?'var(--text-danger)':GRN};font-size:16px">${rs(r.sd)}</span></div></div><p class="sm" style="font-size:11px;margin:0 0 8px">O saldo total deste mês passa para o mês seguinte.</p><div style="height:6px;background:var(--surface-1);border-radius:3px;margin-bottom:4px"><div style="height:6px;width:${Math.max(0,Math.min(100,Math.round(p/dm*100)))}%;background:var(--text-secondary);border-radius:3px"></div></div><p class="sm" style="font-size:11px;margin:0 0 6px">Pago ${rs(p)} · A pagar ${rs(r.d-p)}${r.pf?` · <span style="color:var(--text-accent)">Por fora ${rs(r.pf)}</span>`:''}</p>`}
   h+=`<div class="sg" style="margin-bottom:8px;align-items:center"><span class="sm" style="font-size:12px">Ordenar:</span>${bt('fsort','n','A–Z'+(S.fs&&S.fs.k==='n'?(S.fs.d<0?' ↓':' ↑'):''),'sm3'+(S.fs&&S.fs.k==='n'?' sa':''))}${bt('fsort','v','Vencimento'+(S.fs&&S.fs.k==='v'?(S.fs.d<0?' ↓':' ↑'):''),'sm3'+(S.fs&&S.fs.k==='v'?' sa':''))}${bt('fsort','orig','Original','sm3'+(S.fs?'':' '))}</div><div class="sg" style="margin-bottom:6px">${bt('conta-new',null,'Conta','sm3','plus')}${bt('addm',null,'Novo mês','sm3','calendar-plus')}${bt('mdel',k,'Excluir mês','sm3 dg','trash')}<span style="flex:1"></span>${bt('fedit',null,S.fe?'Pronto':'Editar','sm3'+(S.fe?' sa':''),'pencil')}</div><div>`;
   cs.forEach(c=>{const v=c.v[k]||0,pg=!!c.p[k],dd=dueDay(c),col=rowCol(c);
-    h+=`<div class="rw2" style="gap:8px;padding:8px 0;cursor:default"><span data-a="pd" data-i="${c.id}|${k}" style="display:flex">${ic(pg?'circle-check':'circle',22,pk(c,k))}</span><div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${pg?'color:var(--text-secondary)':''}"><span data-a="pk" data-i="${c.id}" role="button" style="display:inline-flex;vertical-align:middle;margin-right:6px">${iconDot(c,col,18)}</span>${esc(c.n)}</div><span style="flex:0 0 auto;font-size:10px;white-space:nowrap;color:${dd?'var(--text-secondary)':'var(--text-warning)'}">${dd?pad(dd):'--'}</span>`;
+    h+=`<div class="rw2" style="gap:8px;padding:8px 0;cursor:default"><span data-a="pd" data-i="${c.id}|${k}" style="display:flex">${ic(pg?'circle-check':'circle',22,pk(c,k))}</span><div style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${pg?'color:var(--text-secondary)':''}"><span data-a="pk" data-i="${c.id}" role="button" style="display:inline-flex;vertical-align:middle;margin-right:6px">${iconDot(c,col,18)}</span>${esc(c.n)}</div><span style="flex:0 0 auto;transform:scale(.85)">${pcChip(c)}</span><span style="flex:0 0 auto;font-size:10px;white-space:nowrap;color:${dd?'var(--text-secondary)':'var(--text-warning)'}">${dd?pad(dd):'--'}</span>`;
     if(S.fe)h+=ibt('mup',c.id,'chevron-up','Subir','sm2')+ibt('mdn',c.id,'chevron-down','Descer','sm2')+ibt('conta-edit',c.id,'pencil','Editar conta','sm2');
     else h+=`<input class="in r ${v>0?(pg?'pg':'up'):''}" style="width:84px" data-c="${c.id}|${k}" value="${v?nf(v):''}" placeholder="0,00" inputmode="decimal">`;
     h+='</div>'});
@@ -482,6 +494,11 @@ function moveTask(id,tid,before){
   l.splice(l.indexOf(it),1);const t=l.indexOf(tg);l.splice(t+(before?0:1),0,it);
   l.sort((a,b)=>(b.s||0)-(a.s||0)||0);
   l.forEach((c,n)=>{if(c.i!==n*10){c.i=n*10;touch(c)}})}
+const pcChip=c=>{const cd=cardOfPC(c),col=cd?(cd.c||CCOL[cd.id]||'#888'):'';return `<div data-a="pcopen" data-i="${c.id}" role="button" aria-label="Cartão em que a conta cai" title="${cd?'Cai no cartão '+esc(cd.n)+' ao dar o check verde':'Sem cartão (Pix ou boleto). Clique para escolher um cartão'}" style="display:flex;align-items:center;justify-content:center;height:28px;margin:0 auto;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;${cd?`background:${col}22;color:${col};border:1px solid ${col}77;width:34px`:'color:var(--text-muted);width:34px'}">${cd?cd.id.toUpperCase().slice(0,2):'—'}</div>`};
+function modalPC(){
+  const c=S.pcm&&D.contas.find(x=>x.id===S.pcm&&!x.x);if(!c)return '';
+  const rows=live(D.cards).map(cd=>{const col=cd.c||CCOL[cd.id]||'#888';return `<div class="rw2" data-a="pcset" data-i="${c.id}|${cd.id}" role="button" style="padding:10px 6px;cursor:pointer;gap:10px"><span style="width:14px;height:14px;border-radius:50%;background:${col};flex:none"></span><span style="flex:1;font-size:14px">${esc(cd.n)}</span>${c.pc===cd.id?ic('circle-check',20,GRN):''}</div>`}).join('');
+  return `<div class="ov"><div class="md" style="width:min(360px,94vw)"><p style="font-size:16px;font-weight:500;margin:0 0 2px">${esc(c.n)}</p><p class="sm" style="margin:0 0 10px">Cartão em que esta conta cai. Ao dar o check verde, o valor entra na fatura do mês seguinte desse cartão, em vez de descontar do saldo.</p>${rows}<div class="rw2" data-a="pcset" data-i="${c.id}|" role="button" style="padding:10px 6px;cursor:pointer;gap:10px"><span style="width:14px;height:14px;border-radius:50%;border:1.5px solid var(--text-muted);flex:none"></span><span style="flex:1;font-size:14px">Nenhum (Pix ou boleto)</span>${c.pc?'':ic('circle-check',20,GRN)}</div><div class="sg" style="justify-content:flex-end;margin-top:12px">${bt('pcclose',null,'Fechar')}</div></div></div>`}
 function modalVP(){
   const c=S.vp&&D.contas.find(x=>x.id===S.vp&&!x.x);if(!c)return '';const cd=cardOf(c),cur=dueDay(c);
   let g='';for(let n=1;n<=31;n++)g+=`<div class="dgb${cur===n?' on':''}" data-a="vday" data-i="${c.id}|${n}" role="button">${pad(n)}</div>`;
@@ -504,8 +521,8 @@ function draw(){
   const nt=$('#nt'),ntv=nt?nt.value:'';
   $('#tabs').innerHTML=tabsHtml();$('#bnav').innerHTML=tabsHtml();
   $('#main').innerHTML=VIEWS[S.t]();applyTone();
-  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalVP()||modalSet();
-  if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX){SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.v)-4);const tb=$('#tbl'),need=SX-(tb.offsetWidth-m2.clientWidth);if(need>0)SPX=tb.offsetWidth+need}}else applyW();const m2=$('#mx'),sp=$('#mxs');if(sp&&SPX)sp.style.left=SPX+'px';if(m2)m2.scrollLeft=SX}
+  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalPC()||modalVP()||modalSet();
+  if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX){SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.k+W.v)-4);const tb=$('#tbl'),need=SX-(tb.offsetWidth-m2.clientWidth);if(need>0)SPX=tb.offsetWidth+need}}else applyW();const m2=$('#mx'),sp=$('#mxs');if(sp&&SPX)sp.style.left=SPX+'px';if(m2)m2.scrollLeft=SX}
   else if(S.t==='fin')upd();
   if(nt&&$('#nt'))$('#nt').value=ntv;
   instUi();setSt()}
@@ -554,7 +571,7 @@ const A={
   gclose:()=>{S.gm=0},gcard:(el,v)=>{S.g.k=v;S.gerr=''},gpar:(el,v)=>{S.g.par=+v},gmode:(el,v)=>{S.g.mode=v},gdia:(el,v)=>{S.g.dia=+v},
   glan:()=>lancar(),gundo:()=>desfazer(),
   flt:(el,v)=>{S.fm=v;S.o=''},fr:(el,v)=>{FR=(v==='mes'||v==='all')?v:+v;if(v==='mes'){FMO='';ls('as_fmo','')}ls('as_fr',FR)},open:(el,v)=>{S.o=S.o===v?'':v},fcol:()=>{S.fc=S.fc?0:1},
-  ppay:(el,v)=>{const[d,id]=v.split('|'),c=find(D.contas,id);cyc(c,mk(d));touch(c)},
+  ppay:(el,v)=>{const[d,id]=v.split('|'),c=find(D.contas,id);cyc(c,mk(d));touch(c);syncPC(c,mk(d))},
   edel:(el,v)=>{const e=find(D.eventos,v.split('|')[1]);if(e&&e.r&&e.r!=='none'){S.rd=v;S.rch='one';S.dc=''}else if(S.dc===v){delEv(v,'all')}else S.dc=v},
   rdsel:(el,v)=>{S.rch=v},rdno:()=>{S.rd=''},rdok:()=>{delEv(S.rd,S.rch)},
   goto:(el,v)=>{S.sel=v;S.ref=v;S.t='agenda';resetForm()},
@@ -596,18 +613,20 @@ const A={
   trst:()=>{UI.tone=6;ls('as_ui',UI)},
   fm:(el,v)=>{S.fm2=addM(S.fm2,+v)},
   fedit:()=>{S.fe=S.fe?0:1},
-  pd:(el,v)=>{const[id,k]=v.split('|'),c=find(D.contas,id);cyc(c,k);touch(c)},
+  pd:(el,v)=>{const[id,k]=v.split('|'),c=find(D.contas,id);cyc(c,k);touch(c);syncPC(c,k)},
+  pcopen:(el,v)=>{S.pcm=v},pcclose:()=>{S.pcm=null},
+  pcset:(el,v)=>{const[id,cd]=v.split('|'),c=find(D.contas,id);c.pc=cd||'';touch(c);S.pcm=null;FIT=false},
   fsort:(el,v)=>{if(v==='orig')S.fs=null;else S.fs=(S.fs&&S.fs.k===v)?{k:v,d:-S.fs.d}:{k:v,d:1};FIT=false},
   cadd:()=>{const c={id:uid(),n:'Nova conta',d:'',c:null,card:'',v:{},o:{},p:{},i:Math.max(-1,...D.contas.map(x=>x.i||0))+1};D.contas.push(c);touch(c);FIT=false},
   'conta-new':()=>{mConta(null);return 1},
   'conta-edit':(el,v)=>{mConta(v);return 1},
-  'conta-del':(el,v)=>{const c=find(D.contas,v);c.x=1;touch(c);S.fe=0;$('#ov').innerHTML='';FIT=false},
+  'conta-del':(el,v)=>{const c=find(D.contas,v);unwindPC(c);c.x=1;touch(c);S.fe=0;$('#ov').innerHTML='';FIT=false},
   mdel:(el,v)=>{S.md=S.md===v?null:v},mdno:()=>{S.md=null},
-  mdok:(el,v)=>{const k=v;D.meses[k]={x:1,u:nowT()};live(D.contas).forEach(c=>{if(k in c.v||k in c.o||k in c.p){delete c.v[k];delete c.o[k];delete c.p[k];touch(c)}});S.md=null;if(S.fm2===k){const M=rangeM();S.fm2=M.includes(mk(today()))?mk(today()):M[M.length-1]}dirty();FIT=false},
+  mdok:(el,v)=>{const k=v;D.meses[k]={x:1,u:nowT()};live(D.contas).forEach(c=>{if(c.pm&&c.pm[k]){delete c.p[k];syncPC(c,k)}if(k in c.v||k in c.o||k in c.p){delete c.v[k];delete c.o[k];delete c.p[k];touch(c)}});S.md=null;if(S.fm2===k){const M=rangeM();S.fm2=M.includes(mk(today()))?mk(today()):M[M.length-1]}dirty();FIT=false},
   addm:()=>{const M=rangeM(),last=M[M.length-1],nk=addM(last,1);ensureM(nk).u=nowT();D.meses[nk].e=(D.meses[last]||{}).e||0;
     live(D.contas).forEach(c=>{const nv=c.fx||c.v[last];if(nv){c.v[nk]=nv;c.o[nk]=nv;touch(c)}});S.fm2=nk;dirty();FIT=false},
   del:(el,v)=>{S.dd=v},delno:()=>{S.dd=null},
-  delok:(el,v)=>{const c=find(D.contas,v);c.x=1;touch(c);S.dd=null;FIT=false},
+  delok:(el,v)=>{const c=find(D.contas,v);unwindPC(c);c.x=1;touch(c);S.dd=null;FIT=false},
   pk:(el,v)=>{S.pk=S.pk===v?null:v;S.pkm='';S.pks=(S.lf&&S.lf.id===v)?S.lf.k:mk(today());$('#ov').innerHTML=''},
   setc:(el,v)=>{const c=find(D.contas,v);c.c=el.dataset.c||null;touch(c)},
   theme:(el,v)=>{ls('as_theme',v);applyTheme()},
@@ -664,6 +683,7 @@ document.addEventListener('input',e=>{
   if(d.c){const[cid,k]=d.c.split('|'),c=find(D.contas,cid),n=pn(el.value);
     if(c.o[k]===undefined)c.o[k]=r2(c.v[k]||0);
     if(n)c.v[k]=n;else delete c.v[k];
+    if(c.pc||c.pm)syncPC(c,k);
     el.classList.toggle('pg',!!c.p[k]&&n>0);el.classList.toggle('up',!c.p[k]&&n>0);touch(c);upd();return}
   if(d.e){const m=ensureM(d.e);m.e=pn(el.value);m.u=nowT();dirty();upd();return}
   if(d.so){const m=ensureM(d.so),raw=el.value.trim();m.a=raw===''?null:pn(raw);m.u=nowT();dirty();upd();return}
