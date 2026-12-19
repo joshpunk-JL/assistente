@@ -127,7 +127,7 @@ tr.hl td{background:var(--surface-1)}
 .num{padding:7px 34px 7px 8px;font-size:13px}
 .num.sb{font-size:12px}
 .sd{font-weight:500;font-size:16px}
-.pgl{font-size:12px;line-height:1.55;color:var(--text-secondary);padding:6px 8px 6px 10px;text-align:left}
+.pgl{font-size:12px;line-height:1.55;color:var(--text-secondary);padding:6px 8px 6px 10px;text-align:right;font-variant-numeric:tabular-nums}
 .ab2{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:.5px solid var(--border-strong);border-radius:8px;font-size:12px;cursor:pointer;margin:12px 6px 0 0}
 .lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--text-secondary);align-items:center}
 .lg span{display:inline-flex;align-items:center;gap:5px}

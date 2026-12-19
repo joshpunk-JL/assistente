@@ -197,7 +197,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 45</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 46</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <p class="sm" style="margin:0 0 6px">Notificações de medicação neste aparelho</p><div class="sg" style="margin-bottom:6px">${lg('as_ntf_on',0)===1&&typeof Notification!=='undefined'&&Notification.permission==='granted'?bt('ntfoff',null,'Ligadas (desligar)','sa'):bt('ntfon',null,'Ligar notificações')}</div><p class="sm" style="margin:0 0 14px;font-size:11px">Avisam no horário da dose enquanto o app estiver aberto ou em segundo plano. Com o app totalmente fechado o aviso aparece ao abrir.</p>
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
@@ -326,7 +326,7 @@ function fitW(k){
   if(k==='v'){cs.forEach(c=>{w=Math.max(w,mw(dueTxt(c),12))});return Math.max(84,Math.ceil(w+2*cw+22))}
   let wi=0;cs.forEach(c=>{wi=Math.max(wi,mw(nf(c.v[k]||0),13,500))});const r=R[k]||{e:0,so:0,d:0,sd:0};
   wi=Math.max(wi,mw(nf(r.e),14),mw(nf(r.so),12),mw(nf(r.d),13));
-  const n1=wi+2*cw+12+8+24+4,n2=mw(nf(r.sd),16,500)+cw+34+8,n3=Math.max(mw('Pago '+nf(r.pg),12),mw('A pagar '+nf(r.d-r.pg),12))+20;
+  const n1=wi+2*cw+12+8+24+4,n2=mw(nf(r.sd),16,500)+cw+34+8,n3=Math.max(mw(nf(r.pg),12),mw(nf(r.d-r.pg),12),mw(nf(r.pf),12))+36;
   return Math.max(124,Math.ceil(Math.max(n1,n2,n3)))}
 function fitAll(){colKeys().forEach(k=>{W[k]=UI.w[k]||fitW(k)});applyW()}
 function growW(k){if(UI.w[k])return;const w=fitW(k);if(w>(W[k]||0)){W[k]=w;applyW()}}
@@ -351,7 +351,7 @@ function upd(){const R=calc();
   for(const k of rangeM()){const r=R[k];let e=document.getElementById('an'+k);if(e)e.textContent=nf(r.so);
     e=document.getElementById('ds'+k);if(e)e.textContent=nf(r.d);
     e=document.getElementById('sd'+k);if(e){e.textContent=nf(r.sd);e.style.color=r.sd<0?'var(--text-danger)':'var(--text-success)'}
-    e=document.getElementById('pg'+k);if(e)e.innerHTML='Pago '+nf(r.pg)+'<br>A pagar '+nf(r.d-r.pg)+(r.pf?'<br><span style="color:var(--text-accent)">Por fora '+nf(r.pf)+'</span>':'')}
+    e=document.getElementById('pg'+k);if(e)e.innerHTML='<div style="color:var(--text-primary)">'+nf(r.d-r.pg)+'</div><div style="color:var(--text-success);display:flex;justify-content:flex-end;align-items:center;gap:4px">'+ic('circle-check',13,GRN)+nf(r.pg)+'</div><div style="color:var(--text-accent);display:flex;justify-content:flex-end;align-items:center;gap:4px">'+ic('circle-check',13,BLU)+nf(r.pf)+'</div>'}
   const m=$('#phs');if(m){const r=R[mk(today())];if(r)m.textContent=rs(r.sd)}}
 function vPlan(){
   const R=calc(),M=rangeM(),cur=mk(today()),cs=orderC();
@@ -375,7 +375,7 @@ function vPlan(){
   M.forEach(k=>{h+=`<td class="num" id="ds${k}" style="color:var(--text-danger)"></td>`});
   h+='</tr><tr><td colspan="4" class="l lab stk cs" style="font-weight:500;background:var(--surface-1)">= Saldo total</td>';
   M.forEach(k=>{h+=`<td class="num sd" id="sd${k}"></td>`});
-  h+='</tr><tr><td colspan="3" class="l lab sm stk cs" style="background:var(--surface-1)">Pago e a pagar</td>';
+  h+='</tr><tr><td colspan="4" class="l lab sm stk cs" style="background:var(--surface-1)"></td>';
   M.forEach(k=>{h+=`<td class="pgl" id="pg${k}"></td>`});
   h+=`</tr></tfoot></table><div id="mxs"></div></div><div class="ab2" data-a="cadd" role="button">${ic('plus',14)} Nova conta</div><div class="ab2" data-a="addm" role="button">${ic('calendar-plus',14)} Novo mês</div>`;
   h+='<div class="lg"><span><b style="font-weight:500;color:var(--text-primary)">Branco brilhante</b> = a pagar</span><span><b style="font-weight:400;color:var(--text-muted)">Cinza</b> = pago: <b style="font-weight:400;color:var(--text-success)">check verde</b> sai desta conta, <b style="font-weight:400;color:var(--text-accent)">check azul</b> foi pago de outra conta e não desconta do saldo</span><span>Arraste a borda do cabeçalho para mudar a largura. Dois cliques na borda ajustam ao conteúdo.</span></div>';
