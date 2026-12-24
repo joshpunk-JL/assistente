@@ -43,13 +43,13 @@ let CFG=lg('as_cfg',{});           // {token, repo}  (só neste aparelho)
 let D=lg('as_data',null)||newData();
 let SHA=lg('as_sha',null),ETAG=null;
 const UI=lg('as_ui',{tone:6});
-function ensureShape(){for(const k of['cards','contas','eventos','tarefas','notas','meds'])if(!Array.isArray(D[k]))D[k]=[];if(!D.meses)D.meses={}}
+function ensureShape(){for(const k of['cards','contas','eventos','tarefas','notas','meds','hab'])if(!Array.isArray(D[k]))D[k]=[];if(!D.meses)D.meses={};if(!D.cac||typeof D.cac!=='object')D.cac={}}
 ensureShape();
 function mergeList(a=[],b=[]){const m=new Map();for(const it of a)m.set(it.id,it);
   for(const it of b){const o=m.get(it.id);if(!o||(it.u||0)>(o.u||0))m.set(it.id,it)}
   const cut=nowT()-30*864e5;return[...m.values()].filter(it=>!(it.x&&(it.u||0)<cut))}
 function mergeObj(a={},b={}){const r={...a};for(const k in b)if(!r[k]||(b[k].u||0)>(r[k].u||0))r[k]=b[k];return r}
-function mergeData(a,b){return{v:1,cards:mergeList(a.cards,b.cards),meses:mergeObj(a.meses,b.meses),contas:mergeList(a.contas,b.contas),eventos:mergeList(a.eventos,b.eventos),tarefas:mergeList(a.tarefas,b.tarefas),notas:mergeList(a.notas,b.notas),meds:mergeList(a.meds,b.meds)}}
+function mergeData(a,b){return{v:1,cards:mergeList(a.cards,b.cards),meses:mergeObj(a.meses,b.meses),contas:mergeList(a.contas,b.contas),eventos:mergeList(a.eventos,b.eventos),tarefas:mergeList(a.tarefas,b.tarefas),notas:mergeList(a.notas,b.notas),meds:mergeList(a.meds,b.meds),hab:mergeList(a.hab,b.hab),cac:(((b.cac||{}).u||0)>((a.cac||{}).u||0)?b.cac:a.cac)||{}}}
 function persist(){ls('as_data',D)}
 function touch(it){it.u=nowT();dirty();return it}
 function dirty(){persist();ls('as_dirty',1);if(CFG.token)clearTimeout(dirty.t),dirty.t=setTimeout(push,700);setSt()}
@@ -148,7 +148,7 @@ const WS=['dom','seg','ter','qua','qui','sex','sáb'];
 const WF=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const WH=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const MFl=MESL.map(x=>x.toLowerCase());
-const TB=[['hoje','home','Hoje'],['comp','list-details','Compromissos'],['agenda','calendar','Agenda'],['tar','checkbox','Tarefas'],['med','pill','Medicações'],['notas','note','Notas'],['fin','wallet','Finanças']];
+const TB=[['hoje','home','Hoje'],['comp','list-details','Compromissos'],['agenda','calendar','Agenda'],['tar','checkbox','Tarefas'],['med','pill','Medicações'],['cac','target','CAC'],['notas','note','Notas'],['fin','wallet','Finanças']];
 const TG={'Trabalho':['var(--bg-accent)','var(--text-accent)'],'Casa':['var(--bg-success)','var(--text-success)'],'Finanças':['var(--bg-warning)','var(--text-warning)'],'Compras':['var(--bg-pro)','var(--text-pro)'],'Saúde':['var(--bg-danger)','var(--text-danger)'],'Geral':['var(--surface-1)','var(--text-secondary)']};
 const TL=['Geral','Casa','Finanças','Compras','Saúde','Trabalho'];
 const RED='var(--text-danger)',BLU='var(--text-accent)',YEL='var(--pay-out)',AMB='var(--text-warning)',GRN='var(--text-success)';
@@ -197,7 +197,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 57</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 58</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <p class="sm" style="margin:0 0 6px">Notificações de medicação neste aparelho</p><div class="sg" style="margin-bottom:6px">${lg('as_ntf_on',0)===1&&typeof Notification!=='undefined'&&Notification.permission==='granted'?bt('ntfoff',null,'Ligadas (desligar)','sa'):bt('ntfon',null,'Ligar notificações')}</div><p class="sm" style="margin:0 0 14px;font-size:11px">Avisam no horário da dose enquanto o app estiver aberto ou em segundo plano. Com o app totalmente fechado o aviso aparece ao abrir.</p>
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
@@ -456,7 +456,24 @@ setInterval(()=>{try{medNotify()}catch(e){}},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{medNotify()}catch(e){}}});
 document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(!id||id.slice(0,2)!=='ms')return;const k={msn:'n',msh:'h',msm:'m',msp:'r',mss:'s'}[id];if(k){S.mf[k]=e.target.value;}});
 
-const VIEWS={hoje:vHoje,comp:vComp,agenda:vAgenda,tar:vTar,med:vMed,notas:vNotas,fin:vFin};
+/* CAC: habitualidades de tiro */
+const HL=['Livro','App','Sistema'];
+function vCac(){const t=today(),f=S.hf||(S.hf={d:t,l:'Sistema'}),ed=!!S.he,L=live(D.hab).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  const val=(D.cac||{}).val||'',dl=val?Math.round((new Date(val+'T12:00')-new Date(t+'T12:00'))/864e5):null;
+  const st=dl===null?'<span class="sm">Informe a data de validade.</span>':dl<0?`<span style="color:var(--text-danger);font-weight:500">Vencido há ${-dl} ${-dl===1?'dia':'dias'}</span>`:`<span style="color:${dl<=90?'var(--text-warning)':'var(--text-success)'};font-weight:500">Faltam ${dl} ${dl===1?'dia':'dias'}</span>`;
+  const y=t.slice(0,4),c12=addD(t,-365),nY=L.filter(x=>x.d.slice(0,4)===y).length,n12=L.filter(x=>x.d>c12&&x.d<=t).length;
+  let h=`<div class="ctr"><p class="h1" style="margin-bottom:10px">CAC · Habitualidades</p>
+  <div class="cd2" style="margin-bottom:14px"><p style="font-size:13px;font-weight:500;margin:0 0 8px">${ic('target',16)} Sócio do clube</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="sm" style="font-size:12px">Renovado até</span><input class="f2" id="cacv" type="date" value="${esc(val)}" style="width:auto;min-width:150px">${st}</div></div>
+  <div class="cd2" style="margin-bottom:14px"><p style="font-size:13px;font-weight:500;margin:0 0 8px">${ed?'Editar habitualidade':'Nova habitualidade'}</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="sm" style="font-size:12px">Data</span><input class="f2" id="hfd" type="date" value="${esc(f.d)}" style="width:auto;min-width:150px"><span class="sm" style="font-size:12px">Registrado em</span><select class="f2" id="hfl" style="width:auto;min-width:100px">${HL.map(o=>`<option${o===f.l?' selected':''}>${o}</option>`).join('')}</select><span style="flex:1"></span>${ed?bt('hcancel',null,'Cancelar'):''}${bt('hsave',null,ed?'Salvar':'Adicionar','sa','plus')}</div><p style="font-size:12px;color:var(--text-danger);margin:6px 0 0">${S.herr||''}</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${[['Em '+y,nY],['Últimos 12 meses',n12],['Total',L.length]].map(x=>`<div class="cd2" style="flex:1 1 90px;padding:10px 12px"><div class="sm" style="font-size:12px">${x[0]}</div><div style="font-size:22px;font-weight:500">${x[1]}</div></div>`).join('')}</div>`;
+  if(!L.length)h+='<p class="sm">Nenhuma habitualidade registrada.</p>';
+  let cy='';L.forEach(x=>{const yy=x.d.slice(0,4);if(yy!==cy){cy=yy;const n=L.filter(z=>z.d.slice(0,4)===yy).length;h+=`<p class="sm" style="font-weight:500;margin:14px 0 2px">${yy} (${n})</p>`}
+    const del=S.hd===x.id;
+    h+=`<div class="rw2" style="cursor:default${S.he===x.id?';background:var(--bg-accent)':''}"><div style="flex:1;font-size:14px;font-variant-numeric:tabular-nums">${x.d.split("-").reverse().join("/")}</div><span style="font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--border-strong);color:var(--text-secondary)">${esc(x.l||'')}</span>${del?`<span class="sm" style="font-size:12px;margin-left:8px">Excluir?</span>${bt('hdelok',x.id,'Sim')}${bt('hdelno',null,'Não')}`:`<span data-a="hedit" data-i="${x.id}" role="button" aria-label="Editar" style="display:flex;cursor:pointer;padding:6px">${ic('pencil',17,'var(--text-muted)')}</span><span data-a="hdel" data-i="${x.id}" role="button" aria-label="Excluir" style="display:flex;cursor:pointer;padding:6px">${ic('trash',17,'var(--text-muted)')}</span>`}</div>`});
+  return h+'</div>'}
+document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(id==='hfd')S.hf.d=e.target.value;else if(id==='hfl')S.hf.l=e.target.value});
+document.addEventListener('change',e=>{const id=e.target&&e.target.id;if(id==='hfl')S.hf.l=e.target.value;else if(id==='cacv'){D.cac=Object.assign({},D.cac,{val:e.target.value});touch(D.cac);draw()}});
+const VIEWS={hoje:vHoje,comp:vComp,agenda:vAgenda,tar:vTar,med:vMed,cac:vCac,notas:vNotas,fin:vFin};
 function mConta(id){const c=id&&D.contas.find(x=>x.id===id);
   S.set=0;$('#ov').innerHTML=`<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 10px">${c?'Editar conta':'Nova conta'}</p><form data-form="conta"><input type="hidden" name="id" value="${c?c.id:''}"><label class="fl"><small>Nome</small><input class="f2" type="text" name="n" required value="${esc(c?c.n:'')}"></label><label class="fl"><small>Dia do vencimento (1 a 31)</small><input class="f2" type="text" name="d" value="${esc(c?c.d||'':'')}"></label>${c?`<div style="margin-top:10px">${bt('pk',c.id,'Ícone, cor e valor fixo','','pencil')}</div>`:''}<div class="sg" style="justify-content:flex-end;margin-top:12px">${c?bt('conta-del',c.id,'Excluir','dg','trash','style="margin-right:auto"'):''}${bt('setclose',null,'Cancelar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
 
@@ -569,6 +586,11 @@ function desfazer(){const l=LAN.pop();if(!l)return;
 const find=(a,id)=>a.find(x=>x.id===id);
 const A={
   tab:(el,v)=>{go(v);return 1},
+  hsave:()=>{const f=S.hf;if(!f.d){S.herr='Escolha a data';return}S.herr='';if(S.he){const x=find(D.hab,S.he);if(x){x.d=f.d;x.l=f.l;touch(x)}}else{D.hab.push({id:uid(),d:f.d,l:f.l});touch(D.hab[D.hab.length-1])}S.he=null;S.hf={d:today(),l:f.l}},
+  hedit:(el,v)=>{const x=find(D.hab,v);S.he=v;S.hf={d:x.d,l:x.l||'Sistema'};S.herr='';scrollTo({top:0,behavior:'smooth'})},
+  hcancel:()=>{S.he=null;S.hf={d:today(),l:'Sistema'};S.herr=''},
+  hdel:(el,v)=>{S.hd=v},hdelno:()=>{S.hd=null},
+  hdelok:(el,v)=>{const x=find(D.hab,v);x.x=1;touch(x);S.hd=null;if(S.he===v)A.hcancel()},
   hprev:()=>{S.hd--},hnext:()=>{S.hd++},
   gopen:()=>{S.gm=1;S.g={k:'',v:'',par:0,n:12,mode:'tot',dia:0};S.gerr='';S.ok=''},
   gclose:()=>{S.gm=0},gcard:(el,v)=>{S.g.k=v;S.gerr=''},gpar:(el,v)=>{S.g.par=+v},gmode:(el,v)=>{S.g.mode=v},gdia:(el,v)=>{S.g.dia=+v},
