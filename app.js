@@ -197,7 +197,7 @@ function modalMD(){
   return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Excluir ${mlab(k)}?</p><p class="sm" style="margin:0 0 12px">Os valores, a entrada e as marcações de pago deste mês serão apagados, em todos os aparelhos. O saldo dos meses seguintes é recalculado.</p><div class="sg" style="justify-content:flex-end">${bt('mdno',null,'Cancelar')}${bt('mdok',k,'Excluir','dg')}</div></div></div>`}
 function modalSet(){
   if(!S.set)return '';
-  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 60</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
+  return `<div class="ov"><div class="md"><p style="font-size:16px;font-weight:500;margin:0 0 4px">Ajustes <span class="sm">· versão 61</span></p><p class="sm" style="margin:0 0 12px">${!CFG.token?'Sem sincronização: os dados ficam só neste aparelho.':lg('as_dirty',0)?'Há alterações ainda não enviadas.':'Tudo sincronizado.'}${ST==='err'?' Erro: '+esc(lastErr):''}</p>
   <p class="sm" style="margin:0 0 6px">Aparência neste aparelho</p><div class="sg" style="margin-bottom:14px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(o=>bt('theme',o[0],o[1],lg('as_theme','auto')===o[0]?'sa':'')).join('')}</div><div class="sg" style="margin-bottom:14px">${bt('sync',null,'Sincronizar agora','','refresh')}${bt('backup',null,'Baixar backup','','download')}${DEF&&!standalone()?bt('install',null,'Instalar no computador','sa','download'):''}</div>${!standalone()&&!DEF?'<p class="sm" style="margin:-4px 0 12px;font-size:12px">Para instalar como app: no Chrome ou Edge, clique no ícone de instalar na barra de endereço (ou menu ⋮ → Salvar e compartilhar → Instalar página como app). No iPhone: Compartilhar → Adicionar à Tela de Início.</p>':''}
   <p class="sm" style="margin:0 0 6px">Notificações de medicação neste aparelho</p><div class="sg" style="margin-bottom:6px">${lg('as_ntf_on',0)===1&&typeof Notification!=='undefined'&&Notification.permission==='granted'?bt('ntfoff',null,'Ligadas (desligar)','sa'):bt('ntfon',null,'Ligar notificações')}</div><p class="sm" style="margin:0 0 14px;font-size:11px">Avisam no horário da dose enquanto o app estiver aberto ou em segundo plano. Com o app totalmente fechado o aviso aparece ao abrir.</p>
   <form data-form="token"><label class="fl"><small>Repositório de dados</small><input class="f2" type="text" name="repo" value="${esc(CFG.repo||'joshpunk-JL/assistente-dados')}"></label><label class="fl"><small>${CFG.token?'Trocar token (deixe vazio para manter)':'Token do GitHub'}</small><input class="f2" type="password" name="token" autocomplete="off" placeholder="github_pat_…"></label><p class="err" id="seterr"></p><div class="sg" style="justify-content:flex-end;margin-top:12px">${CFG.token?bt('logout',null,'Sair deste aparelho','dg','logout','style="margin-right:auto"'):''}${bt('setclose',null,'Fechar')}<button class="bt sa" type="submit">Salvar</button></div></form></div></div>`}
@@ -227,6 +227,7 @@ function vHoje(){
   const d=addD(today(),S.hd),dt=pd(d),it=items(d,false);
   let h=`<div class="ctr"><div class="hgrid"><span class="sm">${WF[dt.getDay()]}, ${dt.getDate()} de ${MFl[dt.getMonth()]}</span><div style="display:flex;align-items:center;gap:12px">${ibt('hprev',null,'chevron-left','Dia anterior')}<span style="min-width:150px;text-align:center;font-size:22px;font-weight:500">${dayTitle(S.hd,d)}</span>${ibt('hnext',null,'chevron-right','Próximo dia')}</div><div style="text-align:right;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">${bt('gopen',null,'Gastos do dia','','credit-card')}${bt('lhopen',null,'Histórico','','history')}</div></div>`;
   if(S.gm)h+=gform();
+  if(S.lh)h+=modalLH();
   if(S.ok)h+=`<div class="cd2" style="margin-bottom:14px;border-color:var(--border-success);display:flex;align-items:center;gap:10px;padding:10px 14px">${ic('circle-check',18,GRN)}<span style="flex:1;font-size:13px">${esc(S.ok)}</span>${LAN.length?bt('gundo',null,'Desfazer'):''}</div>`;
   h+=`<div class="col"><div class="cd2"><p style="font-size:14px;font-weight:500;margin:0 ${colp('hc')?0:8}px 0 0;margin-bottom:${colp('hc')?0:8}px">${chev('hc')}${ic('calendar',16)} Compromissos ${S.hd===0?'de hoje':'do dia'} (${it.length})</p>`;
   if(!colp('hc')&&!it.length)h+=`<p class="sm" style="margin:0">Nada marcado ${S.hd===0?'para hoje':'neste dia'}.</p>`;
@@ -403,7 +404,7 @@ function vFin(){
   const R=calc(),r=R[mk(today())];
   let h=`<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div><p class="h1">Finanças</p><p class="sm dk" style="margin:2px 0 0">Edite qualquer valor, mesmo de conta já paga: o saldo recalcula e os outros aparelhos recebem a mudança.</p></div><div class="mini">Saldo total de ${mlab(mk(today()))}: <b style="font-weight:500" id="phs">${r?rs(r.sd):''}</b></div></div>`;
   h+=`<div class="sg" style="margin-bottom:12px">${bt('fsub','plan',isPh()?'Mês':'Planilha',S.fsub==='plan'?'sa':'')}${bt('fsub','cart','Cartões',S.fsub==='cart'?'sa':'')}${S.fsub==='cart'?bt('lhopen',null,'Histórico de lançamentos','','history'):''}</div>`;
-  return h+(S.fsub==='plan'?(isPh()?vPhone():vPlan()):vCart())}
+  return h+(S.fsub==='cart'&&S.lh?modalLH():'')+(S.fsub==='plan'?(isPh()?vPhone():vPlan()):vCart())}
 /* ===== Medicações ===== */
 const MR={d:'Diário',w:'Semanal',q:'Quinzenal',m:'Mensal'};
 const dmy=s=>{const[a,b,c]=s.split('-');return c+'/'+b};
@@ -541,7 +542,7 @@ function draw(){try{autoCheck()}catch(e){}
   const nt=$('#nt'),ntv=nt?nt.value:'';
   $('#tabs').innerHTML=tabsHtml();$('#bnav').innerHTML=tabsHtml();
   $('#main').innerHTML=VIEWS[S.t]();applyTone();
-  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalPC()||modalLH()||modalVP()||modalSet();
+  $('#ov').innerHTML=modalRD()||modalMD()||modalPK()||modalPC()||modalVP()||modalSet();
   if(S.t==='fin'&&S.fsub==='plan'&&!isPh()){upd();if(!FIT){FIT=true;fitAll();const th=document.querySelector('th.cur'),m2=$('#mx');if(th&&m2&&!SX){SX=Math.max(0,th.offsetLeft-(W.t+W.c+W.k+W.v)-4);const tb=$('#tbl'),need=SX-(tb.offsetWidth-m2.clientWidth);if(need>0)SPX=tb.offsetWidth+need}}else applyW();const m2=$('#mx'),sp=$('#mxs');if(sp&&SPX)sp.style.left=SPX+'px';if(m2)m2.scrollLeft=SX}
   else if(S.t==='fin')upd();
   if(nt&&$('#nt'))$('#nt').value=ntv;
@@ -584,9 +585,9 @@ function modalLH(){if(!S.lh)return '';const sel=S.lsel||(S.lsel={}),L=live(D.lan
   const tm=ms=>{const d=new Date(ms);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
   let rows=L.map(x=>{const cd=D.cards.find(c=>c.id===x.k)||{n:'?'},col=cd.c||CCOL[cd.id]||'#888',k0=(x.parts[0]||{}).k;return `<div class="rw2" data-a="lsel" data-i="${x.id}" role="button" style="cursor:pointer;gap:10px;padding:9px 4px">${ic(sel[x.id]?'circle-check':'circle',20,sel[x.id]?'var(--text-accent)':'var(--text-muted)')}<div style="flex:1;min-width:0"><div style="font-size:14px;display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:${col};flex:none"></span>${esc(cd.n)} · <b style="font-weight:500">${rs(x.tot)}</b>${x.n>1?` em ${x.n}x`:' à vista'}</div><div class="sm" style="font-size:12px">Compra de ${dbr(x.t)}${k0?` · fatura de ${ml(k0)}`:''} · lançado ${tm(x.at)}</div></div></div>`}).join('');
   if(!L.length)rows='<p class="sm" style="margin:10px 0">Nenhum lançamento no histórico.</p>';
-  return `<div class="ov"><div class="md" style="width:min(520px,95vw);max-height:86vh;display:flex;flex-direction:column"><p style="font-size:16px;font-weight:500;margin:0 0 2px">Histórico de lançamentos</p><p class="sm" style="margin:0 0 8px">Os 10 mais recentes. Ao lançar o 11º, o mais antigo sai da lista (a planilha não muda). Toque para selecionar.</p>
-  ${L.length?`<div class="sg" style="margin-bottom:6px">${bt('lall',null,ns===L.length?'Limpar seleção':'Selecionar todos')}</div>`:''}<div style="overflow:auto;flex:1;min-height:0">${rows}</div>
-  ${S.lconf?`<p style="font-size:13px;margin:10px 0 6px">${S.lconf==='undo'?`Desfazer ${ns} ${ns===1?'lançamento':'lançamentos'}? Os valores saem das faturas na planilha.`:`Apagar ${ns} ${ns===1?'item':'itens'} só do histórico? A planilha não muda.`}</p><div class="sg" style="justify-content:flex-end">${bt('lno',null,'Cancelar')}${bt('lok',null,'Confirmar','sa')}</div>`:`<div class="sg" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">${ns?bt('lask','del','Apagar do histórico ('+ns+')'):''}${ns?bt('lask','undo','Desfazer na planilha ('+ns+')'):''}${bt('lhclose',null,'Fechar')}</div>`}</div></div>`}
+  return `<div class="cd2" style="margin-bottom:14px;border-color:var(--border-accent)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><b style="font-weight:500;font-size:15px">Histórico de lançamentos</b>${ibt('lhclose',null,'x','Fechar')}</div><p class="sm" style="margin:0 0 8px">Os 10 mais recentes. Ao lançar o 11º, o mais antigo sai da lista (a planilha não muda). Toque para selecionar.</p>
+  ${L.length?`<div class="sg" style="margin-bottom:6px">${bt('lall',null,ns===L.length?'Limpar seleção':'Selecionar todos')}</div>`:''}<div>${rows}</div>
+  ${S.lconf?`<p style="font-size:13px;margin:10px 0 6px">${S.lconf==='undo'?`Desfazer ${ns} ${ns===1?'lançamento':'lançamentos'}? Os valores saem das faturas na planilha.`:`Apagar ${ns} ${ns===1?'item':'itens'} só do histórico? A planilha não muda.`}</p><div class="sg" style="justify-content:flex-end">${bt('lno',null,'Cancelar')}${bt('lok',null,'Confirmar','sa')}</div>`:`<div class="sg" style="justify-content:flex-end;margin-top:10px;flex-wrap:wrap">${ns?bt('lask','del','Apagar do histórico ('+ns+')'):''}${ns?bt('lask','undo','Desfazer na planilha ('+ns+')'):''}</div>`}</div>`}
 
 /* ===== ações ===== */
 const find=(a,id)=>a.find(x=>x.id===id);
@@ -598,10 +599,10 @@ const A={
   hdel:(el,v)=>{S.hd=v},hdelno:()=>{S.hd=null},
   hdelok:(el,v)=>{const x=find(D.hab,v);x.x=1;touch(x);S.hd=null;if(S.he===v)A.hcancel()},
   hprev:()=>{S.hd--},hnext:()=>{S.hd++},
-  gopen:()=>{S.gm=1;S.g={k:'',v:'',par:0,n:12,mode:'tot',dia:0};S.gerr='';S.ok=''},
+  gopen:()=>{S.lh=0;S.gm=1;S.g={k:'',v:'',par:0,n:12,mode:'tot',dia:0};S.gerr='';S.ok=''},
   gclose:()=>{S.gm=0},gcard:(el,v)=>{S.g.k=v;S.gerr=''},gpar:(el,v)=>{S.g.par=+v},gmode:(el,v)=>{S.g.mode=v},gdia:(el,v)=>{S.g.dia=+v},
   glan:()=>lancar(),gundo:()=>desfazer(),
-  lhopen:()=>{S.lh=1;S.lsel={};S.lconf=''},lhclose:()=>{S.lh=0;S.lconf=''},
+  lhopen:()=>{S.gm=0;S.lh=1;S.lsel={};S.lconf=''},lhclose:()=>{S.lh=0;S.lconf=''},
   lsel:(el,v)=>{if(S.lconf)return 1;S.lsel[v]=!S.lsel[v]},
   lall:()=>{const L=live(D.lanc),all=L.every(x=>S.lsel[x.id]);S.lsel={};if(!all)L.forEach(x=>{S.lsel[x.id]=true})},
   lask:(el,v)=>{S.lconf=v},lno:()=>{S.lconf=''},
